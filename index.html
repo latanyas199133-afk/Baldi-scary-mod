@@ -167,9 +167,7 @@ function move(dt){if(dead||won||questionOpen)return;const forward=(keys.KeyW||ke
  const bullyDistance=Math.hypot(player.x-bully.x,player.y-bully.y);
  if(bullyDistance<.72){const push=Math.atan2(player.y-bully.y,player.x-bully.x);const bx=bully.x+Math.cos(push)*.76,by=bully.y+Math.sin(push)*.76;if(!wall(bx,player.y))player.x=bx;if(!wall(player.x,by))player.y=by;hint.textContent='THE BULLY BLOCKS YOUR WAY. FIND ANOTHER ROUTE.';}
 const ex=player.x-enemy.x,ey=player.y-enemy.y,ed=Math.hypot(ex,ey);if(ed<.68){dead=true;flash=.7;sound(65,.8,.15,'sawtooth');statusEl.textContent='HE CAUGHT YOU.';hint.textContent='THE BELL HAS ALREADY RUNG.';setTimeout(showEnd,900);return;}
-if(performance.now()<(enemy.frozenUntil||0)){statusEl.textContent='BALDI IS TEMPORARILY STUNNED.';return;}
 bully.x+=bully.dir*.42*dt;if(bully.x>10.4)bully.dir=-1;if(bully.x<5.6)bully.dir=1;bully.step+=dt*6;
- const chaseSpeed=enemy.speed+(notebooks*.11);
 // Sprinting near the Principal attracts his attention.
  if(performance.now()>(principal.stunUntil||0)){
   const sprinting=!!keys.Shift&&player.stamina>.05;
@@ -186,6 +184,8 @@ bully.x+=bully.dir*.42*dt;if(bully.x>10.4)bully.dir=-1;if(bully.x<5.6)bully.dir=
   }
   principal.step+=dt*7;
  }
+if(performance.now()<(enemy.frozenUntil||0)){statusEl.textContent='BALDI IS TEMPORARILY STUNNED.';return;}
+const chaseSpeed=enemy.speed+(notebooks*.11);
  if(ed<10){
   // Grid BFS gives Baldi a route around classroom walls instead of getting stuck.
   if(!enemy.repath||performance.now()>enemy.repath){
