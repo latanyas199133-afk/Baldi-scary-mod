@@ -50,6 +50,7 @@ const MW=map[0].length,MH=map.length;
 const player={x:2.5,y:2.5,a:0,stamina:1};
 const enemy={x:12.5,y:12.5,step:0,speed:.72};
 const principal={x:9.5,y:3.5,dir:1,step:0,alertUntil:0,stunUntil:0};
+const bully={x:7.5,y:13.5,dir:1,step:0};
 let pages=[[5.5,1.5],[13.5,3.5],[2.5,8.5],[10.5,10.5],[13.5,14.5],[1.5,13.5],[7.5,7.5]];
 const exitDoor={x:14.5,y:1.5};
 const items=[{x:4.5,y:3.5,type:"bar",taken:false},{x:11.5,y:8.5,type:"soda",taken:false},{x:3.5,y:12.5,type:"scissors",taken:false}];
@@ -99,7 +100,7 @@ if(flash>0){ctx.fillStyle='rgba(130,0,0,'+flash+')';ctx.fillRect(0,0,W,H);flash=
 const vign=ctx.createRadialGradient(W/2,H/2,H*.15,W/2,H/2,H*.72);vign.addColorStop(0,'transparent');vign.addColorStop(1,'rgba(0,0,0,.72)');ctx.fillStyle=vign;ctx.fillRect(0,0,W,H);
 }
 function drawSprites(){
-const sprites=pages.filter(p=>p[2]!==true).map(p=>({x:p[0],y:p[1],type:'page'}));items.filter(it=>!it.taken).forEach(it=>sprites.push({x:it.x,y:it.y,type:it.type}));if(notebooks===7)sprites.push({x:exitDoor.x,y:exitDoor.y,type:'exit'});sprites.push({x:principal.x,y:principal.y,type:'principal'});sprites.push({x:enemy.x,y:enemy.y,type:'enemy'});sprites.sort((a,b)=>dist2(b)-dist2(a));
+const sprites=pages.filter(p=>p[2]!==true).map(p=>({x:p[0],y:p[1],type:'page'}));items.filter(it=>!it.taken).forEach(it=>sprites.push({x:it.x,y:it.y,type:it.type}));if(notebooks===7)sprites.push({x:exitDoor.x,y:exitDoor.y,type:'exit'});sprites.push({x:bully.x,y:bully.y,type:'bully'});sprites.push({x:principal.x,y:principal.y,type:'principal'});sprites.push({x:enemy.x,y:enemy.y,type:'enemy'});sprites.sort((a,b)=>dist2(b)-dist2(a));
 for(const s of sprites){const dx=s.x-player.x,dy=s.y-player.y,d=Math.hypot(dx,dy),ang=Math.atan2(dy,dx)-player.a;let rel=Math.atan2(Math.sin(ang),Math.cos(ang));if(Math.abs(rel)>FOV*.7||d<.12)continue;const sx=(.5+rel/FOV)*W,idx=Math.max(0,Math.min(zbuf.length-1,Math.floor(sx/(W/zbuf.length))));if(d>zbuf[idx]+.25)continue;const size=Math.min(H*1.2,H*.72/d),y=H/2-size*.5;
 if(s.type==='bar'||s.type==='soda'||s.type==='scissors'){
  ctx.save();ctx.translate(sx,y+size*.2);
@@ -108,7 +109,7 @@ if(s.type==='bar'||s.type==='soda'||s.type==='scissors'){
  if(s.type==='scissors'){ctx.strokeStyle='#cbd3d7';ctx.lineWidth=Math.max(3,size*.045);ctx.beginPath();ctx.arc(-size*.07,-size*.1,size*.09,0,TAU);ctx.arc(size*.07,-size*.1,size*.09,0,TAU);ctx.moveTo(-size*.02,-size*.02);ctx.lineTo(size*.16,size*.22);ctx.moveTo(size*.02,-size*.02);ctx.lineTo(-size*.16,size*.22);ctx.stroke();}
  ctx.restore();
  }else if(s.type==='exit'){ctx.save();ctx.translate(sx,y+size*.2);ctx.fillStyle='#173b2b';ctx.fillRect(-size*.2,-size*.34,size*.4,size*.68);ctx.strokeStyle='#d8bd72';ctx.lineWidth=Math.max(2,size*.025);ctx.strokeRect(-size*.2,-size*.34,size*.4,size*.68);ctx.fillStyle='#e6d59a';ctx.beginPath();ctx.arc(size*.12,0,size*.025,0,TAU);ctx.fill();ctx.restore();}else if(s.type==='page'){ctx.save();ctx.translate(sx,y+size*.2);ctx.rotate(-.08);ctx.fillStyle='#e6dfc5';ctx.fillRect(-size*.17,-size*.22,size*.34,size*.44);ctx.fillStyle='#8c2525';ctx.fillRect(-size*.12,-size*.12,size*.24,size*.035);ctx.fillStyle='#333';for(let k=0;k<3;k++)ctx.fillRect(-size*.12,-size*.04+k*size*.07,size*.24,size*.012);ctx.restore();}
-else if(s.type==='principal')drawPrincipal(sx,y,size);else drawBaldi(sx,y,size,d);
+else if(s.type==='principal')drawPrincipal(sx,y,size);else if(s.type==='bully')drawBully(sx,y,size);else drawBaldi(sx,y,size,d);
 }
 }
 function drawPrincipal(x,y,s){
@@ -121,6 +122,17 @@ function drawPrincipal(x,y,s){
  ctx.fillStyle='#171717';ctx.fillRect(-head*.25,s*.16,head*.1,s*.07);ctx.fillRect(head*.15,s*.16,head*.1,s*.07);
  ctx.fillStyle='#d5d0c1';ctx.fillRect(-body*.12,s*.3,body*.24,s*.28);
  ctx.strokeStyle='#b9b3a2';ctx.lineWidth=Math.max(2,s*.025);ctx.beginPath();ctx.moveTo(body*.4,s*.4);ctx.lineTo(body*.58,s*.78);ctx.stroke();
+ ctx.restore();
+}
+function drawBully(x,y,s){
+ ctx.save();ctx.translate(x,y);const gait=Math.sin(bully.step),head=s*.28,body=s*.47;
+ ctx.strokeStyle='#29221f';ctx.lineWidth=Math.max(5,s*.085);ctx.lineCap='round';
+ ctx.beginPath();ctx.moveTo(-body*.2,s*.72);ctx.lineTo(-body*.22+gait*s*.035,s*.98);ctx.moveTo(body*.2,s*.72);ctx.lineTo(body*.22-gait*s*.035,s*.98);ctx.stroke();
+ ctx.fillStyle='#6e2424';ctx.fillRect(-body*.48,s*.28,body*.96,s*.5);
+ ctx.fillStyle='#c59b79';ctx.beginPath();ctx.ellipse(0,s*.15,head*.68,head*.76,0,0,TAU);ctx.fill();
+ ctx.fillStyle='#31251f';ctx.beginPath();ctx.arc(0,s*.045,head*.72,Math.PI,TAU);ctx.fill();
+ ctx.fillStyle='#171513';ctx.fillRect(-head*.27,s*.16,head*.12,s*.09);ctx.fillRect(head*.15,s*.16,head*.12,s*.09);
+ ctx.fillStyle='#6d1c1c';ctx.fillRect(-head*.2,s*.33,head*.4,s*.045);
  ctx.restore();
 }
 function dist2(s){return(s.x-player.x)**2+(s.y-player.y)**2}
@@ -152,9 +164,12 @@ ctx.save();ctx.translate(body*.46,s*.44);ctx.rotate(gait*.22);ctx.strokeStyle='#
 ctx.restore();
 }
 function move(dt){if(dead||won||questionOpen)return;const forward=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0),turn=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0);const sprint=!!keys.Shift&&player.stamina>.05&&forward>0;player.a+=turn*2.25*dt;const sp=(sprint?3.15:2.05)*dt;if(sprint)player.stamina=Math.max(0,player.stamina-dt*.32);else player.stamina=Math.min(1,player.stamina+dt*.18);const nx=player.x+Math.cos(player.a)*forward*sp,ny=player.y+Math.sin(player.a)*forward*sp;if(!wall(nx+.18*Math.sign(forward),player.y))player.x=nx;if(!wall(player.x,ny+.18*Math.sign(forward)))player.y=ny;
+ const bullyDistance=Math.hypot(player.x-bully.x,player.y-bully.y);
+ if(bullyDistance<.72){const push=Math.atan2(player.y-bully.y,player.x-bully.x);const bx=bully.x+Math.cos(push)*.76,by=bully.y+Math.sin(push)*.76;if(!wall(bx,player.y))player.x=bx;if(!wall(player.x,by))player.y=by;hint.textContent='THE BULLY BLOCKS YOUR WAY. FIND ANOTHER ROUTE.';}
 const ex=player.x-enemy.x,ey=player.y-enemy.y,ed=Math.hypot(ex,ey);if(ed<.68){dead=true;flash=.7;sound(65,.8,.15,'sawtooth');statusEl.textContent='HE CAUGHT YOU.';hint.textContent='THE BELL HAS ALREADY RUNG.';setTimeout(showEnd,900);return;}
 if(performance.now()<(enemy.frozenUntil||0)){statusEl.textContent='BALDI IS TEMPORARILY STUNNED.';return;}
-const chaseSpeed=enemy.speed+(notebooks*.11);
+bully.x+=bully.dir*.42*dt;if(bully.x>10.4)bully.dir=-1;if(bully.x<5.6)bully.dir=1;bully.step+=dt*6;
+ const chaseSpeed=enemy.speed+(notebooks*.11);
 // Sprinting near the Principal attracts his attention.
  if(performance.now()>(principal.stunUntil||0)){
   const sprinting=!!keys.Shift&&player.stamina>.05;
