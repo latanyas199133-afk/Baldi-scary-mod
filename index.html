@@ -154,6 +154,7 @@ ctx.restore();
 function move(dt){if(dead||won||questionOpen)return;const forward=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0),turn=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0);const sprint=!!keys.Shift&&player.stamina>.05&&forward>0;player.a+=turn*2.25*dt;const sp=(sprint?3.15:2.05)*dt;if(sprint)player.stamina=Math.max(0,player.stamina-dt*.32);else player.stamina=Math.min(1,player.stamina+dt*.18);const nx=player.x+Math.cos(player.a)*forward*sp,ny=player.y+Math.sin(player.a)*forward*sp;if(!wall(nx+.18*Math.sign(forward),player.y))player.x=nx;if(!wall(player.x,ny+.18*Math.sign(forward)))player.y=ny;
 const ex=player.x-enemy.x,ey=player.y-enemy.y,ed=Math.hypot(ex,ey);if(ed<.68){dead=true;flash=.7;sound(65,.8,.15,'sawtooth');statusEl.textContent='HE CAUGHT YOU.';hint.textContent='THE BELL HAS ALREADY RUNG.';setTimeout(showEnd,900);return;}
 if(performance.now()<(enemy.frozenUntil||0)){statusEl.textContent='BALDI IS TEMPORARILY STUNNED.';return;}
+const chaseSpeed=enemy.speed+(notebooks*.11);
 // Sprinting near the Principal attracts his attention.
  if(performance.now()>(principal.stunUntil||0)){
   const sprinting=!!keys.Shift&&player.stamina>.05;
@@ -170,8 +171,7 @@ if(performance.now()<(enemy.frozenUntil||0)){statusEl.textContent='BALDI IS TEMP
   }
   principal.step+=dt*7;
  }
- const chaseSpeed=enemy.speed+(notebooks*.11);
-if(ed<10){
+ if(ed<10){
   // Grid BFS gives Baldi a route around classroom walls instead of getting stuck.
   if(!enemy.repath||performance.now()>enemy.repath){
     enemy.repath=performance.now()+320;
