@@ -27,7 +27,7 @@
 (()=>{
 const canvas=document.getElementById('game'),ctx=canvas.getContext('2d',{alpha:false});
 const countEl=document.getElementById('count'),statusEl=document.getElementById('status'),hint=document.getElementById('hint');
-let W=0,H=0,zbuf=[],running=false,dead=false,won=false,last=0,keys={},audio=null,notebooks=0,flash=0,questionOpen=false,activePage=-1,wrongAnswers=0;
+let W=0,H=0,zbuf=[],running=false,dead=false,won=false,last=0,keys={},audio=null,notebooks=0,flash=0,questionOpen=false,activePage=-1,wrongAnswers=0,ropeChallenge=false,ropeCount=0,ropeDeadline=0;
 const map=[
 "################",
 "#......#.......#",
@@ -51,6 +51,7 @@ const player={x:2.5,y:2.5,a:0,stamina:1};
 const enemy={x:12.5,y:12.5,step:0,speed:.72};
 const principal={x:9.5,y:3.5,dir:1,step:0,alertUntil:0,stunUntil:0};
 const bully={x:7.5,y:13.5,dir:1,step:0};
+const playtime={x:8.5,y:8.5,dir:1,step:0};
 let pages=[[5.5,1.5],[13.5,3.5],[2.5,8.5],[10.5,10.5],[13.5,14.5],[1.5,13.5],[7.5,7.5]];
 const exitDoor={x:14.5,y:1.5};
 const items=[{x:4.5,y:3.5,type:"bar",taken:false},{x:11.5,y:8.5,type:"soda",taken:false},{x:3.5,y:12.5,type:"scissors",taken:false}];
@@ -100,7 +101,7 @@ if(flash>0){ctx.fillStyle='rgba(130,0,0,'+flash+')';ctx.fillRect(0,0,W,H);flash=
 const vign=ctx.createRadialGradient(W/2,H/2,H*.15,W/2,H/2,H*.72);vign.addColorStop(0,'transparent');vign.addColorStop(1,'rgba(0,0,0,.72)');ctx.fillStyle=vign;ctx.fillRect(0,0,W,H);
 }
 function drawSprites(){
-const sprites=pages.filter(p=>p[2]!==true).map(p=>({x:p[0],y:p[1],type:'page'}));items.filter(it=>!it.taken).forEach(it=>sprites.push({x:it.x,y:it.y,type:it.type}));if(notebooks===7)sprites.push({x:exitDoor.x,y:exitDoor.y,type:'exit'});sprites.push({x:bully.x,y:bully.y,type:'bully'});sprites.push({x:principal.x,y:principal.y,type:'principal'});sprites.push({x:enemy.x,y:enemy.y,type:'enemy'});sprites.sort((a,b)=>dist2(b)-dist2(a));
+const sprites=pages.filter(p=>p[2]!==true).map(p=>({x:p[0],y:p[1],type:'page'}));items.filter(it=>!it.taken).forEach(it=>sprites.push({x:it.x,y:it.y,type:it.type}));if(notebooks===7)sprites.push({x:exitDoor.x,y:exitDoor.y,type:'exit'});sprites.push({x:bully.x,y:bully.y,type:'bully'});sprites.push({x:playtime.x,y:playtime.y,type:'playtime'});sprites.push({x:principal.x,y:principal.y,type:'principal'});sprites.push({x:enemy.x,y:enemy.y,type:'enemy'});sprites.sort((a,b)=>dist2(b)-dist2(a));
 for(const s of sprites){const dx=s.x-player.x,dy=s.y-player.y,d=Math.hypot(dx,dy),ang=Math.atan2(dy,dx)-player.a;let rel=Math.atan2(Math.sin(ang),Math.cos(ang));if(Math.abs(rel)>FOV*.7||d<.12)continue;const sx=(.5+rel/FOV)*W,idx=Math.max(0,Math.min(zbuf.length-1,Math.floor(sx/(W/zbuf.length))));if(d>zbuf[idx]+.25)continue;const size=Math.min(H*1.2,H*.72/d),y=H/2-size*.5;
 if(s.type==='bar'||s.type==='soda'||s.type==='scissors'){
  ctx.save();ctx.translate(sx,y+size*.2);
@@ -109,7 +110,7 @@ if(s.type==='bar'||s.type==='soda'||s.type==='scissors'){
  if(s.type==='scissors'){ctx.strokeStyle='#cbd3d7';ctx.lineWidth=Math.max(3,size*.045);ctx.beginPath();ctx.arc(-size*.07,-size*.1,size*.09,0,TAU);ctx.arc(size*.07,-size*.1,size*.09,0,TAU);ctx.moveTo(-size*.02,-size*.02);ctx.lineTo(size*.16,size*.22);ctx.moveTo(size*.02,-size*.02);ctx.lineTo(-size*.16,size*.22);ctx.stroke();}
  ctx.restore();
  }else if(s.type==='exit'){ctx.save();ctx.translate(sx,y+size*.2);ctx.fillStyle='#173b2b';ctx.fillRect(-size*.2,-size*.34,size*.4,size*.68);ctx.strokeStyle='#d8bd72';ctx.lineWidth=Math.max(2,size*.025);ctx.strokeRect(-size*.2,-size*.34,size*.4,size*.68);ctx.fillStyle='#e6d59a';ctx.beginPath();ctx.arc(size*.12,0,size*.025,0,TAU);ctx.fill();ctx.restore();}else if(s.type==='page'){ctx.save();ctx.translate(sx,y+size*.2);ctx.rotate(-.08);ctx.fillStyle='#e6dfc5';ctx.fillRect(-size*.17,-size*.22,size*.34,size*.44);ctx.fillStyle='#8c2525';ctx.fillRect(-size*.12,-size*.12,size*.24,size*.035);ctx.fillStyle='#333';for(let k=0;k<3;k++)ctx.fillRect(-size*.12,-size*.04+k*size*.07,size*.24,size*.012);ctx.restore();}
-else if(s.type==='principal')drawPrincipal(sx,y,size);else if(s.type==='bully')drawBully(sx,y,size);else drawBaldi(sx,y,size,d);
+else if(s.type==='principal')drawPrincipal(sx,y,size);else if(s.type==='bully')drawBully(sx,y,size);else if(s.type==='playtime')drawPlaytime(sx,y,size);else drawBaldi(sx,y,size,d);
 }
 }
 function drawPrincipal(x,y,s){
@@ -136,6 +137,18 @@ function drawBully(x,y,s){
  ctx.restore();
 }
 function dist2(s){return(s.x-player.x)**2+(s.y-player.y)**2}
+function drawPlaytime(x,y,s){
+ ctx.save();ctx.translate(x,y);const gait=Math.sin(playtime.step),head=s*.27,body=s*.42;
+ ctx.strokeStyle='#d7b58c';ctx.lineWidth=Math.max(4,s*.065);ctx.lineCap='round';
+ ctx.beginPath();ctx.moveTo(-body*.16,s*.72);ctx.lineTo(-body*.2+gait*s*.05,s*.98);ctx.moveTo(body*.16,s*.72);ctx.lineTo(body*.2-gait*s*.05,s*.98);ctx.stroke();
+ ctx.fillStyle='#d65b9a';ctx.fillRect(-body*.42,s*.29,body*.84,s*.46);
+ ctx.fillStyle='#e5bd9c';ctx.beginPath();ctx.ellipse(0,s*.16,head*.62,head*.75,0,0,TAU);ctx.fill();
+ ctx.fillStyle='#75452f';ctx.beginPath();ctx.arc(0,s*.08,head*.68,Math.PI,TAU);ctx.fill();
+ ctx.fillStyle='#231a19';ctx.fillRect(-head*.25,s*.15,head*.1,s*.08);ctx.fillRect(head*.15,s*.15,head*.1,s*.08);
+ ctx.strokeStyle='#f0d9b8';ctx.lineWidth=Math.max(2,s*.025);ctx.beginPath();ctx.arc(0,s*.29,head*.23,0,Math.PI);ctx.stroke();
+ ctx.strokeStyle='#d8c7a4';ctx.lineWidth=Math.max(2,s*.025);ctx.beginPath();ctx.arc(0,s*.5,body*.55,Math.PI*.12,Math.PI*.88);ctx.stroke();
+ ctx.restore();
+}
 function drawBaldi(x,y,s,d){
 ctx.save();ctx.translate(x,y);
 const moving=enemy.step, gait=Math.sin(moving), lift=Math.abs(Math.cos(moving))*.025*s;
@@ -163,7 +176,13 @@ ctx.fillStyle='#6e1717';ctx.fillRect(-head*.29,s*.35,head*.58,s*.045);
 ctx.save();ctx.translate(body*.46,s*.44);ctx.rotate(gait*.22);ctx.strokeStyle='#d9c9a1';ctx.lineWidth=Math.max(2,s*.025);ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(body*.25,s*.3);ctx.stroke();ctx.restore();
 ctx.restore();
 }
-function move(dt){if(dead||won||questionOpen)return;const forward=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0),turn=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0);const sprint=!!keys.Shift&&player.stamina>.05&&forward>0;player.a+=turn*2.25*dt;const sp=(sprint?3.15:2.05)*dt;if(sprint)player.stamina=Math.max(0,player.stamina-dt*.32);else player.stamina=Math.min(1,player.stamina+dt*.18);const nx=player.x+Math.cos(player.a)*forward*sp,ny=player.y+Math.sin(player.a)*forward*sp;if(!wall(nx+.18*Math.sign(forward),player.y))player.x=nx;if(!wall(player.x,ny+.18*Math.sign(forward)))player.y=ny;
+function move(dt){if(dead||won||questionOpen||ropeChallenge)return;const forward=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0),turn=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0);const sprint=!!keys.Shift&&player.stamina>.05&&forward>0;player.a+=turn*2.25*dt;const sp=(sprint?3.15:2.05)*dt;if(sprint)player.stamina=Math.max(0,player.stamina-dt*.32);else player.stamina=Math.min(1,player.stamina+dt*.18);const nx=player.x+Math.cos(player.a)*forward*sp,ny=player.y+Math.sin(player.a)*forward*sp;if(!wall(nx+.18*Math.sign(forward),player.y))player.x=nx;if(!wall(player.x,ny+.18*Math.sign(forward)))player.y=ny;
+ // Playtime roams the central hall and starts a jump-rope challenge at close range.
+ playtime.x+=playtime.dir*.34*dt;
+ if(playtime.x>10.8)playtime.dir=-1;if(playtime.x<6.8)playtime.dir=1;
+ playtime.step+=dt*8;
+ const playDist=Math.hypot(player.x-playtime.x,player.y-playtime.y);
+ if(playDist<.82&&!ropeChallenge){ropeChallenge=true;ropeCount=0;ropeDeadline=performance.now()+6500;keys={};hint.textContent='PLAYTIME! PRESS SPACE FIVE TIMES BEFORE THE TIMER RUNS OUT!';sound(330,.16,.07,'triangle');}
  const bullyDistance=Math.hypot(player.x-bully.x,player.y-bully.y);
  if(bullyDistance<.72){const push=Math.atan2(player.y-bully.y,player.x-bully.x);const bx=bully.x+Math.cos(push)*.76,by=bully.y+Math.sin(push)*.76;if(!wall(bx,player.y))player.x=bx;if(!wall(player.x,by))player.y=by;hint.textContent='THE BULLY BLOCKS YOUR WAY. FIND ANOTHER ROUTE.';}
 const ex=player.x-enemy.x,ey=player.y-enemy.y,ed=Math.hypot(ex,ey);if(ed<.68){dead=true;flash=.7;sound(65,.8,.15,'sawtooth');statusEl.textContent='HE CAUGHT YOU.';hint.textContent='THE BELL HAS ALREADY RUNG.';setTimeout(showEnd,900);return;}
@@ -296,9 +315,11 @@ function showVictory(){
  document.getElementById('card').innerHTML='<h1>YOU ESCAPED</h1><p>You found seven notebooks and made it out of the school.</p><p>But somewhere behind you, a ruler taps against the floor.</p><button onclick="location.reload()">PLAY AGAIN</button>';
 }
 function showEnd(){document.getElementById('start').style.display='flex';document.getElementById('card').innerHTML='<h1>CLASS DISMISSED</h1><p>Baldi found you in the empty hall.</p><button onclick="location.reload()">TRY AGAIN</button>'}
-function frame(t){if(!running)return;const dt=Math.min(.04,(t-last)/1000||0);last=t;move(dt);render();requestAnimationFrame(frame)}
+function frame(t){if(!running)return;const dt=Math.min(.04,(t-last)/1000||0);last=t;
+ if(ropeChallenge&&performance.now()>ropeDeadline){ropeChallenge=false;player.x=2.5;player.y=2.5;player.stamina=0;playtime.x=8.5;playtime.y=8.5;hint.textContent='PLAYTIME WON. SHE SENT YOU BACK TO THE START.';sound(95,.4,.1,'sawtooth');}
+ move(dt);render();requestAnimationFrame(frame)}
 document.getElementById('begin').onclick=()=>{document.getElementById('start').style.display='none';audioStart();running=true;last=performance.now();requestAnimationFrame(frame)};
-addEventListener('keydown',e=>{keys[e.code]=true;if((e.code==='KeyE'||e.code==='Space')&&!questionOpen)collect();if(e.code==='KeyF'&&!questionOpen)pickupItem();if(e.code==='Digit1')useItem(1);if(e.code==='Digit2')useItem(2);if(e.code==='Digit3')useItem(3);if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(e.code))e.preventDefault()});
+addEventListener('keydown',e=>{if(ropeChallenge&&e.code==='Space'){e.preventDefault();ropeCount++;sound(440+ropeCount*45,.07,.045,'triangle');if(ropeCount>=5){ropeChallenge=false;playtime.x=8.5;playtime.y=8.5;hint.textContent='YOU BEAT PLAYTIME AT HER OWN GAME. KEEP MOVING!';}return;}keys[e.code]=true;if((e.code==='KeyE'||e.code==='Space')&&!questionOpen&&!ropeChallenge)collect();if(e.code==='KeyF'&&!questionOpen)pickupItem();if(e.code==='Digit1')useItem(1);if(e.code==='Digit2')useItem(2);if(e.code==='Digit3')useItem(3);if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(e.code))e.preventDefault()});
 addEventListener('keyup',e=>keys[e.code]=false);
 document.querySelectorAll('#touch button').forEach(b=>{const use=b.dataset.use;if(use){b.addEventListener('pointerdown',e=>{e.preventDefault();useItem(Number(use));});return;}const k=b.dataset.key;b.addEventListener('pointerdown',e=>{e.preventDefault();keys[k==='e'?'KeyE':k==='Shift'?'Shift':k]=true;if(k==='e'&&!questionOpen)collect();if(k==='f'&&!questionOpen)pickupItem()});['pointerup','pointercancel','pointerleave'].forEach(ev=>b.addEventListener(ev,()=>keys[k==='e'?'KeyE':k==='Shift'?'Shift':k]=false))});
 })();
