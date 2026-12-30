@@ -17,9 +17,9 @@ The project currently contains a browser-playable first-person school prototype:
 - Bully patrol that blocks the player's route
 - Playtime patrol with a five-jump jump-rope encounter, including touch-screen input
 - Gotta Sweep patrols a cross-corridor and pushes the player along its route
-- grid-based pursuit routing that can navigate around walls
+- grid-based pursuit routing that avoids walls and solid classroom fixtures
 - perspective floor tiling, aged institutional wall details, recessed corridor windows, classroom desks, storage cabinet, locker banks, a noticeboard, a drinking fountain, and wall-mounted room-identification plaques
-- player collision around classroom furniture and fixtures, with all notebook and exit routes rechecked for reachability
+- player collision around classroom furniture and fixtures; Baldi and the Principal also respect fixture collision, and Baldi's route search avoids blocked fixture tiles
 - procedural layered horror ambience with proximity-reactive pitch, pulse, and intensity
 
 The JavaScript syntax has been checked after the notebook and exit implementation, but the game has not yet been fully play-tested across browsers or devices. This is not yet an Android APK or Windows installer.
@@ -38,7 +38,7 @@ Open `index.html` in a modern browser. For local testing, a simple static HTTP s
 
 ## Development roadmap
 1. First-person school prototype and initial environment pass — implemented; requires gameplay testing
-2. Character animation, four additional character behaviors, and wall-aware Baldi pursuit — first pass implemented; requires gameplay testing and tuning
+2. Character animation, four additional character behaviors, and fixture-aware Baldi/Principal navigation — first pass implemented; requires gameplay testing and tuning
 3. Layered horror ambience and dynamic chase tension — first pass implemented; requires audio/gameplay testing
 4. School environment pass — desks, storage, lockers, noticeboard, drinking fountain, room plaques, and recessed wall windows added; distinct classroom architecture, functional doors, and a complete floor plan still needed
 5. Expand the character and item roster with independently created art and audio
