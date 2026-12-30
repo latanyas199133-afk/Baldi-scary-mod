@@ -74,6 +74,7 @@ const schoolSigns=[
 ];
 const bagEl=document.getElementById("bag");
 const FOV=Math.PI/3,TAU=Math.PI*2;
+const windowWalls=new Set(['3,2','11,2','7,1','7,2']);
 function resize(){const d=Math.min(devicePixelRatio||1,1.5);W=canvas.width=Math.floor(innerWidth*d);H=canvas.height=Math.floor(innerHeight*d);canvas.style.width=innerWidth+'px';canvas.style.height=innerHeight+'px';}
 addEventListener('resize',resize);resize();
 function wall(x,y){return x<0||y<0||x>=MW||y>=MH||map[Math.floor(y)][Math.floor(x)]==='#'}
@@ -112,6 +113,12 @@ for(let i=0;i<rays;i++){const a=player.a-FOV/2+(i/rays)*FOV,r=cast(a),d=Math.max
  if(seam){ctx.fillStyle='rgba(8,10,9,.38)';ctx.fillRect(i*step,top,step+1,wh);}
  // Cold ceiling-light spill fades with distance.
  if((Math.floor(hitCoord*2)%5)===0){ctx.fillStyle='rgba(190,205,180,'+Math.max(0,.10-d*.009)+')';ctx.fillRect(i*step,top,step+1,Math.max(2,wh*.06));}
+ // Recessed classroom windows break up the solid corridor walls.
+ if(windowWalls.has(Math.floor(r.rx)+','+Math.floor(r.ry))){
+  const wy=top+wh*.22,hh=wh*.37;ctx.fillStyle='rgba(55,91,99,'+Math.max(.18,.58-d*.025)+')';ctx.fillRect(i*step,wy,step+1,hh);
+  ctx.fillStyle='rgba(190,204,187,'+Math.max(.12,.38-d*.018)+')';ctx.fillRect(i*step,wy+hh*.46,step+1,Math.max(1,hh*.055));
+  if(Math.abs((hitCoord%1)-.5)<.045){ctx.fillStyle='rgba(24,35,34,.8)';ctx.fillRect(i*step,wy,step+1,hh);}
+ }
  ctx.fillStyle='#0a0b0c';ctx.fillRect(i*step,top,step+1,Math.max(1,wh*.018));}
 drawSprites();
 if(flash>0){ctx.fillStyle='rgba(130,0,0,'+flash+')';ctx.fillRect(0,0,W,H);flash=Math.max(0,flash-.025)}
