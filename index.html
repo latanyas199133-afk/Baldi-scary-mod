@@ -12,7 +12,7 @@
 <canvas id="game"></canvas>
 <div id="hud"><div id="top">NOTEBOOKS <span id="count">0 / 5</span><div id="status">THE SCHOOL IS QUIET.</div></div><div id="cross">+</div><div id="hint">WASD / arrows to move · Shift to run · E to collect</div></div>
 <div id="touch"><div class="pad"><span></span><button data-key="ArrowUp">▲</button><span></span><button data-key="ArrowLeft">◀</button><button data-key="ArrowDown">▼</button><button data-key="ArrowRight">▶</button></div><div class="actions"><button data-key="Shift">RUN</button><button data-key="e">GET</button></div></div>
-<div id="start"><div id="card"><h1>BALDI'S BASICS<br>SCARY EDITION</h1><p>A school that should feel familiar.<br>A teacher who should not be this close.</p><p><b>Prototype 01 — The Empty Hall</b><br>Find five notebooks. Do not let Baldi catch you.</p><button id="begin">ENTER THE SCHOOL</button><p style="font-size:11px">Original fan-made prototype · Use headphones</p></div></div>
+<div id="start"><div id="card"><h1>BALDI'S BASICS<br>SCARY EDITION</h1><p>A school that should feel familiar.<br>A teacher who should not be this close.</p><p><b>Prototype 02 — The Empty Hall</b><br>Find five notebooks. Do not let Baldi catch you.</p><button id="begin">ENTER THE SCHOOL</button><p style="font-size:11px">Original fan-made prototype · Dynamic horror soundscape · Use headphones</p></div></div>
 <script>
 (()=>{
 const canvas=document.getElementById('game'),ctx=canvas.getContext('2d',{alpha:false});
@@ -44,14 +44,41 @@ const FOV=Math.PI/3,TAU=Math.PI*2;
 function resize(){const d=Math.min(devicePixelRatio||1,1.5);W=canvas.width=Math.floor(innerWidth*d);H=canvas.height=Math.floor(innerHeight*d);canvas.style.width=innerWidth+'px';canvas.style.height=innerHeight+'px';}
 addEventListener('resize',resize);resize();
 function wall(x,y){return x<0||y<0||x>=MW||y>=MH||map[Math.floor(y)][Math.floor(x)]==='#'}
-function audioStart(){try{audio=new(window.AudioContext||window.webkitAudioContext)();const o=audio.createOscillator(),g=audio.createGain();o.type='sine';o.frequency.value=48;g.gain.value=.025;o.connect(g).connect(audio.destination);o.start();audio.base=g;audio.osc=o;}catch(e){}}
+function audioStart(){try{
+ audio=new(window.AudioContext||window.webkitAudioContext)();
+ const master=audio.createGain();master.gain.value=.72;master.connect(audio.destination);
+ const drone=audio.createOscillator(),dg=audio.createGain();drone.type='triangle';drone.frequency.value=43;dg.gain.value=.022;drone.connect(dg).connect(master);drone.start();
+ const overtone=audio.createOscillator(),og=audio.createGain();overtone.type='sine';overtone.frequency.value=65.4;og.gain.value=.008;overtone.connect(og).connect(master);overtone.start();
+ const pulse=audio.createOscillator(),pg=audio.createGain();pulse.type='sine';pulse.frequency.value=1.1;pg.gain.value=0;pulse.connect(pg).connect(master);pulse.start();
+ audio.base=dg;audio.drone=drone;audio.overtone=overtone;audio.pulse=pg;audio.master=master;
+}catch(e){}}
 function sound(freq=180,dur=.12,vol=.06,type='square'){if(!audio)return;const o=audio.createOscillator(),g=audio.createGain();o.type=type;o.frequency.setValueAtTime(freq,audio.currentTime);g.gain.setValueAtTime(vol,audio.currentTime);g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+dur);o.connect(g).connect(audio.destination);o.start();o.stop(audio.currentTime+dur)}
 function cast(angle){let sin=Math.sin(angle),cos=Math.cos(angle),dist=0,hit=0,side=0,rx=0,ry=0;for(let i=0;i<700;i++){dist+=.025;rx=player.x+cos*dist;ry=player.y+sin*dist;if(wall(rx,ry)){hit=1;break}}return{dist,rx,ry,side:Math.abs((rx%1)-.5)>Math.abs((ry%1)-.5)?0:1}}
 function render(){
 const sky=ctx.createLinearGradient(0,0,0,H*.53);sky.addColorStop(0,'#11181a');sky.addColorStop(1,'#42403a');ctx.fillStyle=sky;ctx.fillRect(0,0,W,H*.52);
 const floor=ctx.createLinearGradient(0,H*.48,0,H);floor.addColorStop(0,'#33302a');floor.addColorStop(1,'#080909');ctx.fillStyle=floor;ctx.fillRect(0,H*.48,W,H*.52);
+// Perspective floor tiles make the corridors read as a real school rather than a blank void.
+const horizon=H*.52,dirX=Math.cos(player.a),dirY=Math.sin(player.a),planeX=-dirY*Math.tan(FOV/2),planeY=dirX*Math.tan(FOV/2);
+for(let yy=Math.floor(horizon+3);yy<H;yy+=3){
+ const depth=(H*.5)/(yy-horizon);
+ for(let xx=0;xx<W;xx+=7){
+  const cameraX=2*xx/W-1,wx=player.x+(dirX+planeX*cameraX)*depth,wy=player.y+(dirY+planeY*cameraX)*depth;
+  const tile=(Math.floor(wx)+Math.floor(wy))&1;
+  const seam=(Math.abs(wx-Math.round(wx))<.035||Math.abs(wy-Math.round(wy))<.035);
+  const shade=Math.max(7,39-depth*2.2)+(tile?5:0)-(seam?7:0);
+  ctx.fillStyle='rgb('+shade+','+(shade+1)+','+(shade+2)+')';ctx.fillRect(xx,yy,7,3);
+ }
+}
 const rays=Math.floor(W/2),step=W/rays;zbuf=new Array(rays);
-for(let i=0;i<rays;i++){const a=player.a-FOV/2+(i/rays)*FOV,r=cast(a),d=Math.max(.08,r.dist*Math.cos(a-player.a));zbuf[i]=d;const wh=Math.min(H*2,H*.9/d),top=(H-wh)/2;const shade=Math.max(18,135-d*13)*(r.side===1?.75:1);const stripe=(Math.floor((r.side===0?r.ry:r.rx)*4)%2)*-9;ctx.fillStyle='rgb('+Math.floor(shade+stripe)+','+Math.floor(shade*.94+stripe)+','+Math.floor(shade*.78+stripe)+')';ctx.fillRect(i*step,top,step+1,wh);ctx.fillStyle='#0a0b0c';ctx.fillRect(i*step,top,step+1,Math.max(1,wh*.018));}
+for(let i=0;i<rays;i++){const a=player.a-FOV/2+(i/rays)*FOV,r=cast(a),d=Math.max(.08,r.dist*Math.cos(a-player.a));zbuf[i]=d;const wh=Math.min(H*2,H*.9/d),top=(H-wh)/2;const shade=Math.max(18,135-d*13)*(r.side===1?.75:1);const stripe=(Math.floor((r.side===0?r.ry:r.rx)*4)%2)*-9;ctx.fillStyle='rgb('+Math.floor(shade+stripe)+','+Math.floor(shade*.94+stripe)+','+Math.floor(shade*.78+stripe)+')';ctx.fillRect(i*step,top,step+1,wh);
+ // Faded institutional paint band and repeating wall-panel seams.
+ const bandY=top+wh*.69,bandH=Math.max(2,wh*.13);
+ ctx.fillStyle='rgba(91,105,81,'+Math.max(.08,.34-d*.018)+')';ctx.fillRect(i*step,bandY,step+1,bandH);
+ const hitCoord=(r.side===0?r.ry:r.rx),seam=Math.abs((hitCoord*2)%1-.5)<.035;
+ if(seam){ctx.fillStyle='rgba(8,10,9,.38)';ctx.fillRect(i*step,top,step+1,wh);}
+ // Cold ceiling-light spill fades with distance.
+ if((Math.floor(hitCoord*2)%5)===0){ctx.fillStyle='rgba(190,205,180,'+Math.max(0,.10-d*.009)+')';ctx.fillRect(i*step,top,step+1,Math.max(2,wh*.06));}
+ ctx.fillStyle='#0a0b0c';ctx.fillRect(i*step,top,step+1,Math.max(1,wh*.018));}
 drawSprites();
 if(flash>0){ctx.fillStyle='rgba(130,0,0,'+flash+')';ctx.fillRect(0,0,W,H);flash=Math.max(0,flash-.025)}
 const vign=ctx.createRadialGradient(W/2,H/2,H*.15,W/2,H/2,H*.72);vign.addColorStop(0,'transparent');vign.addColorStop(1,'rgba(0,0,0,.72)');ctx.fillStyle=vign;ctx.fillRect(0,0,W,H);
@@ -117,10 +144,17 @@ if(ed<10){
   if(!wall(tx,enemy.y))enemy.x=tx;
   if(!wall(enemy.x,ty))enemy.y=ty;
   enemy.step+=dt*(sprint?15:10)*(ed<4?1.2:1);
-  if(audio?.base)audio.base.gain.setTargetAtTime(.028+Math.max(0,10-ed)*.006,audio.currentTime,.2);
+  if(audio?.base){
+ const threat=Math.max(0,Math.min(1,(10-ed)/9));
+ audio.base.gain.setTargetAtTime(.018+threat*.045,audio.currentTime,.18);
+ audio.drone.frequency.setTargetAtTime(43+threat*13,audio.currentTime,.25);
+ audio.overtone.frequency.setTargetAtTime(65.4+threat*31,audio.currentTime,.3);
+ audio.pulse.gain.setTargetAtTime(threat*.018,audio.currentTime,.12);
+ audio.pulse.gain.setTargetAtTime(0,audio.currentTime+.08,.12);
+}
   if(ed<4){statusEl.textContent='HE IS RIGHT BEHIND YOU.';if(Math.random()<.035)sound(78+Math.random()*38,.1,.035,'sawtooth');}
   else statusEl.textContent='FOOTSTEPS IN THE DISTANCE...';
-}else{statusEl.textContent='THE SCHOOL IS QUIET.';if(audio?.base)audio.base.gain.setTargetAtTime(.018,audio.currentTime,.5)}
+ }else{statusEl.textContent='THE SCHOOL IS QUIET.';if(audio?.base){audio.base.gain.setTargetAtTime(.018,audio.currentTime,.5);audio.drone.frequency.setTargetAtTime(43,audio.currentTime,.5);audio.overtone.frequency.setTargetAtTime(65.4,audio.currentTime,.5);audio.pulse.gain.setTargetAtTime(0,audio.currentTime,.3)}}
 }
 function collect(){if(dead||won)return;let best=-1,bd=1.15;pages.forEach((p,i)=>{if(p[2])return;const d=Math.hypot(p[0]-player.x,p[1]-player.y);if(d<bd){best=i;bd=d}});if(best>=0){pages[best][2]=true;notebooks++;countEl.textContent=notebooks+' / 5';sound(560,.12,.06,'sine');sound(760,.1,.04,'sine');hint.textContent=notebooks===5?'ALL NOTEBOOKS FOUND. NOW GET OUT.':'Notebook collected. Keep moving.';if(notebooks===5){won=true;statusEl.textContent='THE EXIT IS OPEN... OR IS IT?';hint.textContent='You found all five notebooks. Prototype complete!';sound(330,.6,.08,'triangle')}}else{hint.textContent='No notebook close enough.';setTimeout(()=>hint.textContent='WASD / arrows to move · Shift to run · E to collect',1400)}}
 function showEnd(){document.getElementById('start').style.display='flex';document.getElementById('card').innerHTML='<h1>CLASS DISMISSED</h1><p>Baldi found you in the empty hall.</p><button onclick="location.reload()">TRY AGAIN</button>'}
