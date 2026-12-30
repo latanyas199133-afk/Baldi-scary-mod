@@ -10,7 +10,8 @@ The project currently contains a browser-playable first-person school prototype:
 - wrong answers increase Baldi's pursuit speed
 - collectible Zesty Bar, BSoda, and Safety Scissors with usable inventory effects
 - an exit door that appears after all seven notebooks are completed
-- sprinting with a recovering stamina reserve
+- sprinting with a recovering stamina reserve and a visible low-stamina meter
+- compact touch controls arranged to fit narrow phone screens
 - Baldi with visible swinging arm and leg animation
 - Principal patrol with sprint-attraction behavior and a temporary detention/reset response
 - Bully patrol that blocks the player's route
