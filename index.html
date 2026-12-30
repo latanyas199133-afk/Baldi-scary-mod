@@ -235,7 +235,7 @@ ctx.fillStyle='#6e1717';ctx.fillRect(-head*.29,s*.35,head*.58,s*.045);
 ctx.save();ctx.translate(body*.46,s*.44);ctx.rotate(gait*.22);ctx.strokeStyle='#d9c9a1';ctx.lineWidth=Math.max(2,s*.025);ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(body*.25,s*.3);ctx.stroke();ctx.restore();
 ctx.restore();
 }
-function move(dt){if(dead||won||questionOpen||ropeChallenge)return;const forward=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0),turn=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0);const sprint=!!keys.Shift&&player.stamina>.05&&forward>0;player.a+=turn*2.25*dt;const sp=(sprint?3.15:2.05)*dt;if(sprint)player.stamina=Math.max(0,player.stamina-dt*.32);else player.stamina=Math.min(1,player.stamina+dt*.18);staminaFill.style.width=(player.stamina*100)+'%';staminaTrack.setAttribute('aria-valuenow',Math.round(player.stamina*100));if(player.stamina<.18)staminaFill.style.background='#a43a35';else staminaFill.style.background='linear-gradient(90deg,#a7bd78,#e3d18a)';const nx=player.x+Math.cos(player.a)*forward*sp,ny=player.y+Math.sin(player.a)*forward*sp;if(!blocked(nx+.18*Math.sign(forward),player.y))player.x=nx;if(!blocked(player.x,ny+.18*Math.sign(forward)))player.y=ny;
+function move(dt){if(dead||won||questionOpen||ropeChallenge)return;const forward=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0),turn=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0);const sprint=!!keys.Shift&&player.stamina>.05&&forward>0;player.a+=turn*2.25*dt;const sp=(sprint?3.15:2.05)*dt;if(sprint)player.stamina=Math.max(0,player.stamina-dt*.32);else player.stamina=Math.min(1,player.stamina+dt*.18);staminaFill.style.width=(player.stamina*100)+'%';staminaTrack.setAttribute('aria-valuenow',Math.round(player.stamina*100));if(player.stamina<.18)staminaFill.style.background='#a43a35';else staminaFill.style.background='linear-gradient(90deg,#a7bd78,#e3d18a)';const nx=player.x+Math.cos(player.a)*forward*sp,ny=player.y+Math.sin(player.a)*forward*sp;if(!blocked(nx+Math.cos(player.a)*.18*Math.sign(forward),player.y))player.x=nx;if(!blocked(player.x,ny+Math.sin(player.a)*.18*Math.sign(forward)))player.y=ny;
  // Gotta Sweep patrols the cross-corridor and pushes the player along its route.
  sweeper.x+=sweeper.dir*.82*dt;
  if(sweeper.x>11.25)sweeper.dir=-1;if(sweeper.x<4.5)sweeper.dir=1;
@@ -249,7 +249,7 @@ function move(dt){if(dead||won||questionOpen||ropeChallenge)return;const forward
  const playDist=Math.hypot(player.x-playtime.x,player.y-playtime.y);
  if(playDist<.82&&!ropeChallenge){ropeChallenge=true;ropeCount=0;ropeDeadline=performance.now()+6500;keys={};hint.textContent='PLAYTIME! PRESS SPACE FIVE TIMES BEFORE THE TIMER RUNS OUT!';sound(330,.16,.07,'triangle');}
  const bullyDistance=Math.hypot(player.x-bully.x,player.y-bully.y);
- if(bullyDistance<.72){const push=Math.atan2(player.y-bully.y,player.x-bully.x);const bx=bully.x+Math.cos(push)*.76,by=bully.y+Math.sin(push)*.76;if(!wall(bx,player.y))player.x=bx;if(!wall(player.x,by))player.y=by;hint.textContent='THE BULLY BLOCKS YOUR WAY. FIND ANOTHER ROUTE.';}
+ if(bullyDistance<.72){const push=Math.atan2(player.y-bully.y,player.x-bully.x);const bx=bully.x+Math.cos(push)*.76,by=bully.y+Math.sin(push)*.76;if(!blocked(bx,player.y))player.x=bx;if(!blocked(player.x,by))player.y=by;hint.textContent='THE BULLY BLOCKS YOUR WAY. FIND ANOTHER ROUTE.';}
 const ex=player.x-enemy.x,ey=player.y-enemy.y,ed=Math.hypot(ex,ey);if(ed<.68){dead=true;flash=.7;sound(65,.8,.15,'sawtooth');statusEl.textContent='HE CAUGHT YOU.';hint.textContent='THE BELL HAS ALREADY RUNG.';setTimeout(showEnd,900);return;}
 bully.x+=bully.dir*.42*dt;if(bully.x>10.4)bully.dir=-1;if(bully.x<5.6)bully.dir=1;bully.step+=dt*6;
 // Sprinting near the Principal attracts his attention.
@@ -260,7 +260,7 @@ bully.x+=bully.dir*.42*dt;if(bully.x>10.4)bully.dir=-1;if(bully.x<5.6)bully.dir=
   if(performance.now()<(principal.alertUntil||0)){
    const dx=player.x-principal.x,dy=player.y-principal.y,len=Math.hypot(dx,dy)||1,step=1.22*dt;
    const px=principal.x+dx/len*step,py=principal.y+dy/len*step;
-   if(!wall(px,principal.y))principal.x=px;if(!wall(principal.x,py))principal.y=py;
+   if(!blocked(px,principal.y))principal.x=px;if(!blocked(principal.x,py))principal.y=py;
    if(pd<.7){player.x=2.5;player.y=2.5;player.stamina=0;principal.stunUntil=performance.now()+4200;principal.alertUntil=0;flash=.22;hint.textContent='THE PRINCIPAL SENT YOU BACK TO THE START. NO RUNNING IN THE HALLS.';sound(120,.3,.08,'square');}
   }else{
    principal.x+=principal.dir*.48*dt;
@@ -280,7 +280,7 @@ const chaseSpeed=enemy.speed+(notebooks*.11);
       const [cx,cy]=q[qi];if(cx===gx&&cy===gy){found=true;break;}
       for(const [ox,oy] of [[1,0],[-1,0],[0,1],[0,-1]]){
         const nx=cx+ox,ny=cy+oy,key=nx+','+ny;
-        if(!wall(nx+.5,ny+.5)&&!seen.has(key)){seen.add(key);prev.set(key,[cx,cy]);q.push([nx,ny]);}
+        if(!blocked(nx+.5,ny+.5)&&!seen.has(key)){seen.add(key);prev.set(key,[cx,cy]);q.push([nx,ny]);}
       }
     }
     enemy.route=[];
@@ -290,8 +290,8 @@ const chaseSpeed=enemy.speed+(notebooks*.11);
   if(Math.hypot(target[0]-enemy.x,target[1]-enemy.y)<.16&&enemy.route.length) {enemy.route.shift();target=enemy.route[0]||[player.x,player.y];}
   const vx=target[0]-enemy.x,vy=target[1]-enemy.y,vl=Math.hypot(vx,vy)||1,step=chaseSpeed*dt;
   const tx=enemy.x+vx/vl*step,ty=enemy.y+vy/vl*step;
-  if(!wall(tx,enemy.y))enemy.x=tx;
-  if(!wall(enemy.x,ty))enemy.y=ty;
+  if(!blocked(tx,enemy.y))enemy.x=tx;
+  if(!blocked(enemy.x,ty))enemy.y=ty;
   enemy.step+=dt*(sprint?15:10)*(ed<4?1.2:1);
   if(audio?.base){
  const threat=Math.max(0,Math.min(1,(10-ed)/9));
