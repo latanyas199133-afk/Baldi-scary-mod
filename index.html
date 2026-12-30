@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Baldi's Basics: Scary Edition — Prototype</title>
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#08090b;font-family:Arial,sans-serif}#game{display:block;width:100%;height:100%;image-rendering:pixelated}#hud{position:fixed;inset:0;pointer-events:none;color:#fff;text-shadow:0 2px 5px #000}#top{position:absolute;top:14px;left:14px;font-weight:900;letter-spacing:1px;font-size:14px}#count{font-size:20px;color:#ffe36e}#hint{position:absolute;bottom:22px;left:50%;transform:translateX(-50%);font-size:14px;text-align:center;background:#0009;padding:9px 14px;border:1px solid #ffffff33;border-radius:5px;max-width:90%}#cross{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:20px;color:#fff9}#start{position:fixed;inset:0;background:radial-gradient(ellipse,#26312d 0%,#090b0c 75%);display:flex;align-items:center;justify-content:center;text-align:center;color:white;padding:24px}#card{max-width:520px}h1{font-size:clamp(30px,7vw,54px);line-height:.95;margin:0 0 12px;color:#f2e7c9;text-shadow:0 4px 0 #4b1515,0 0 25px #e33}#card p{color:#c8c8c8;line-height:1.5}button{pointer-events:auto;background:#9d2222;border:2px solid #e7b7a0;color:white;font-weight:900;font-size:18px;padding:13px 28px;border-radius:4px;cursor:pointer}#touch{position:fixed;inset:auto 0 16px;display:none;justify-content:space-between;padding:0 18px;pointer-events:none}#touch .pad{display:grid;grid-template-columns:repeat(3,48px);grid-template-rows:repeat(2,48px);gap:5px;pointer-events:auto}#touch button{padding:0;font-size:18px;background:#111b;border:1px solid #fff8;border-radius:50%;touch-action:none}#touch .actions{display:flex;gap:9px;align-items:end;pointer-events:auto}#touch .actions button{width:58px;height:58px;font-size:12px}@media(pointer:coarse){#touch{display:flex}#hint{bottom:145px}}
+</style>
+</head>
+<body>
+<canvas id="game"></canvas>
+<div id="hud"><div id="top">NOTEBOOKS <span id="count">0 / 5</span><div id="status">THE SCHOOL IS QUIET.</div></div><div id="cross">+</div><div id="hint">WASD / arrows to move · Shift to run · E to collect</div></div>
+<div id="touch"><div class="pad"><span></span><button data-key="ArrowUp">▲</button><span></span><button data-key="ArrowLeft">◀</button><button data-key="ArrowDown">▼</button><button data-key="ArrowRight">▶</button></div><div class="actions"><button data-key="Shift">RUN</button><button data-key="e">GET</button></div></div>
+<div id="start"><div id="card"><h1>BALDI'S BASICS<br>SCARY EDITION</h1><p>A school that should feel familiar.<br>A teacher who should not be this close.</p><p><b>Prototype 01 — The Empty Hall</b><br>Find five notebooks. Do not let Baldi catch you.</p><button id="begin">ENTER THE SCHOOL</button><p style="font-size:11px">Original fan-made prototype · Use headphones</p></div></div>
+<script>
+(()=>{
+const canvas=document.getElementById('game'),ctx=canvas.getContext('2d',{alpha:false});
+const countEl=document.getElementById('count'),statusEl=document.getElementById('status'),hint=document.getElementById('hint');
+let W=0,H=0,zbuf=[],running=false,dead=false,won=false,last=0,keys={},audio=null,notebooks=0,flash=0;
+const map=[
+"################",
+"#......#.......#",
+"#.##...#..##...#",
+"#..............#",
+"#..##......##..#",
+"#......##......#",
+"###.#......#.###",
+"#...#......#...#",
+"#..............#",
+"#..##..##..##..#",
+"#..............#",
+"#.##..........##",
+"#......##......#",
+"#..............#",
+"#..............#",
+"################"
+];
+const MW=map[0].length,MH=map.length;
+const player={x:2.5,y:2.5,a:0,stamina:1};
+const enemy={x:12.5,y:12.5,step:0,speed:.72};
+let pages=[[5.5,1.5],[13.5,3.5],[2.5,8.5],[10.5,10.5],[13.5,14.5]];
+const FOV=Math.PI/3,TAU=Math.PI*2;
+function resize(){const d=Math.min(devicePixelRatio||1,1.5);W=canvas.width=Math.floor(innerWidth*d);H=canvas.height=Math.floor(innerHeight*d);canvas.style.width=innerWidth+'px';canvas.style.height=innerHeight+'px';}
+addEventListener('resize',resize);resize();
+function wall(x,y){return x<0||y<0||x>=MW||y>=MH||map[Math.floor(y)][Math.floor(x)]==='#'}
+function audioStart(){try{audio=new(window.AudioContext||window.webkitAudioContext)();const o=audio.createOscillator(),g=audio.createGain();o.type='sine';o.frequency.value=48;g.gain.value=.025;o.connect(g).connect(audio.destination);o.start();audio.base=g;audio.osc=o;}catch(e){}}
+function sound(freq=180,dur=.12,vol=.06,type='square'){if(!audio)return;const o=audio.createOscillator(),g=audio.createGain();o.type=type;o.frequency.setValueAtTime(freq,audio.currentTime);g.gain.setValueAtTime(vol,audio.currentTime);g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+dur);o.connect(g).connect(audio.destination);o.start();o.stop(audio.currentTime+dur)}
+function cast(angle){let sin=Math.sin(angle),cos=Math.cos(angle),dist=0,hit=0,side=0,rx=0,ry=0;for(let i=0;i<700;i++){dist+=.025;rx=player.x+cos*dist;ry=player.y+sin*dist;if(wall(rx,ry)){hit=1;break}}return{dist,rx,ry,side:Math.abs((rx%1)-.5)>Math.abs((ry%1)-.5)?0:1}}
+function render(){
+const sky=ctx.createLinearGradient(0,0,0,H*.53);sky.addColorStop(0,'#11181a');sky.addColorStop(1,'#42403a');ctx.fillStyle=sky;ctx.fillRect(0,0,W,H*.52);
+const floor=ctx.createLinearGradient(0,H*.48,0,H);floor.addColorStop(0,'#33302a');floor.addColorStop(1,'#080909');ctx.fillStyle=floor;ctx.fillRect(0,H*.48,W,H*.52);
+const rays=Math.floor(W/2),step=W/rays;zbuf=new Array(rays);
+for(let i=0;i<rays;i++){const a=player.a-FOV/2+(i/rays)*FOV,r=cast(a),d=Math.max(.08,r.dist*Math.cos(a-player.a));zbuf[i]=d;const wh=Math.min(H*2,H*.9/d),top=(H-wh)/2;const shade=Math.max(18,135-d*13)*(r.side===1?.75:1);const stripe=(Math.floor((r.side===0?r.ry:r.rx)*4)%2)*-9;ctx.fillStyle='rgb('+Math.floor(shade+stripe)+','+Math.floor(shade*.94+stripe)+','+Math.floor(shade*.78+stripe)+')';ctx.fillRect(i*step,top,step+1,wh);ctx.fillStyle='#0a0b0c';ctx.fillRect(i*step,top,step+1,Math.max(1,wh*.018));}
+drawSprites();
+if(flash>0){ctx.fillStyle='rgba(130,0,0,'+flash+')';ctx.fillRect(0,0,W,H);flash=Math.max(0,flash-.025)}
+const vign=ctx.createRadialGradient(W/2,H/2,H*.15,W/2,H/2,H*.72);vign.addColorStop(0,'transparent');vign.addColorStop(1,'rgba(0,0,0,.72)');ctx.fillStyle=vign;ctx.fillRect(0,0,W,H);
+}
+function drawSprites(){
+const sprites=pages.filter(p=>p[2]!==true).map(p=>({x:p[0],y:p[1],type:'page'}));sprites.push({x:enemy.x,y:enemy.y,type:'enemy'});sprites.sort((a,b)=>dist2(b)-dist2(a));
+for(const s of sprites){const dx=s.x-player.x,dy=s.y-player.y,d=Math.hypot(dx,dy),ang=Math.atan2(dy,dx)-player.a;let rel=Math.atan2(Math.sin(ang),Math.cos(ang));if(Math.abs(rel)>FOV*.7||d<.12)continue;const sx=(.5+rel/FOV)*W,idx=Math.max(0,Math.min(zbuf.length-1,Math.floor(sx/(W/zbuf.length))));if(d>zbuf[idx]+.25)continue;const size=Math.min(H*1.2,H*.72/d),y=H/2-size*.5;
+if(s.type==='page'){ctx.save();ctx.translate(sx,y+size*.2);ctx.rotate(-.08);ctx.fillStyle='#e6dfc5';ctx.fillRect(-size*.17,-size*.22,size*.34,size*.44);ctx.fillStyle='#8c2525';ctx.fillRect(-size*.12,-size*.12,size*.24,size*.035);ctx.fillStyle='#333';for(let k=0;k<3;k++)ctx.fillRect(-size*.12,-size*.04+k*size*.07,size*.24,size*.012);ctx.restore();}
+else drawBaldi(sx,y,size,d);
+}
+}
+function dist2(s){return(s.x-player.x)**2+(s.y-player.y)**2}
+function drawBaldi(x,y,s,d){
+ctx.save();ctx.translate(x,y);const pulse=1+Math.sin(performance.now()*.008)*.018;ctx.scale(pulse,1);
+const head=s*.31,body=s*.46;ctx.fillStyle='#a9b8a0';ctx.fillRect(-body*.42,s*.28,body*.84,s*.56);
+ctx.fillStyle='#b9c5ad';ctx.beginPath();ctx.ellipse(0,s*.18,head*.65,head*.78,0,0,TAU);ctx.fill();
+ctx.fillStyle='#191b17';ctx.beginPath();ctx.ellipse(-head*.24,s*.12,head*.08,head*.15,0,0,TAU);ctx.ellipse(head*.24,s*.12,head*.08,head*.15,0,0,TAU);ctx.fill();
+ctx.fillStyle='#6e1717';ctx.fillRect(-head*.29,s*.35,head*.58,s*.045);
+ctx.strokeStyle='#28251f';ctx.lineWidth=Math.max(2,s*.025);ctx.beginPath();ctx.moveTo(-body*.22,s*.82);ctx.lineTo(-body*.3,s*.99);ctx.moveTo(body*.22,s*.82);ctx.lineTo(body*.3,s*.99);ctx.stroke();
+ctx.strokeStyle='#d9c9a1';ctx.lineWidth=Math.max(2,s*.018);ctx.beginPath();ctx.moveTo(body*.4,s*.43);ctx.lineTo(body*.65,s*.7);ctx.stroke();ctx.restore();
+}
+function move(dt){if(dead||won)return;const forward=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0),turn=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0);const sprint=!!keys.Shift&&player.stamina>.05&&forward>0;player.a+=turn*2.25*dt;const sp=(sprint?3.15:2.05)*dt;if(sprint)player.stamina=Math.max(0,player.stamina-dt*.32);else player.stamina=Math.min(1,player.stamina+dt*.18);const nx=player.x+Math.cos(player.a)*forward*sp,ny=player.y+Math.sin(player.a)*forward*sp;if(!wall(nx+.18*Math.sign(forward),player.y))player.x=nx;if(!wall(player.x,ny+.18*Math.sign(forward)))player.y=ny;
+const ex=player.x-enemy.x,ey=player.y-enemy.y,ed=Math.hypot(ex,ey);if(ed<.68){dead=true;flash=.7;sound(65,.8,.15,'sawtooth');statusEl.textContent='HE CAUGHT YOU.';hint.textContent='THE BELL HAS ALREADY RUNG.';setTimeout(showEnd,900);return;}
+const chaseSpeed=enemy.speed+(notebooks*.09);if(ed<8){const vx=ex/ed,vy=ey/ed,tx=enemy.x+vx*chaseSpeed*dt,ty=enemy.y+vy*chaseSpeed*dt;if(!wall(tx,enemy.y))enemy.x=tx;if(!wall(enemy.x,ty))enemy.y=ty;enemy.step+=dt*(sprint?13:8);if(audio?.base)audio.base.gain.setTargetAtTime(.035+Math.max(0,8-ed)*.004,audio.currentTime,.2);if(ed<4){statusEl.textContent='HE IS RIGHT BEHIND YOU.';if(Math.random()<.03)sound(90+Math.random()*30,.08,.025)}else statusEl.textContent='FOOTSTEPS IN THE DISTANCE...';}else{statusEl.textContent='THE SCHOOL IS QUIET.';if(audio?.base)audio.base.gain.setTargetAtTime(.02,audio.currentTime,.5)}
+}
+function collect(){if(dead||won)return;let best=-1,bd=1.15;pages.forEach((p,i)=>{if(p[2])return;const d=Math.hypot(p[0]-player.x,p[1]-player.y);if(d<bd){best=i;bd=d}});if(best>=0){pages[best][2]=true;notebooks++;countEl.textContent=notebooks+' / 5';sound(560,.12,.06,'sine');sound(760,.1,.04,'sine');hint.textContent=notebooks===5?'ALL NOTEBOOKS FOUND. NOW GET OUT.':'Notebook collected. Keep moving.';if(notebooks===5){won=true;statusEl.textContent='THE EXIT IS OPEN... OR IS IT?';hint.textContent='You found all five notebooks. Prototype complete!';sound(330,.6,.08,'triangle')}}else{hint.textContent='No notebook close enough.';setTimeout(()=>hint.textContent='WASD / arrows to move · Shift to run · E to collect',1400)}}
+function showEnd(){document.getElementById('start').style.display='flex';document.getElementById('card').innerHTML='<h1>CLASS DISMISSED</h1><p>Baldi found you in the empty hall.</p><button onclick="location.reload()">TRY AGAIN</button>'}
+function frame(t){if(!running)return;const dt=Math.min(.04,(t-last)/1000||0);last=t;move(dt);render();requestAnimationFrame(frame)}
+document.getElementById('begin').onclick=()=>{document.getElementById('start').style.display='none';audioStart();running=true;last=performance.now();requestAnimationFrame(frame)};
+addEventListener('keydown',e=>{keys[e.code]=true;if(e.code==='KeyE'||e.code==='Space')collect();if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(e.code))e.preventDefault()});
+addEventListener('keyup',e=>keys[e.code]=false);
+document.querySelectorAll('#touch button').forEach(b=>{const k=b.dataset.key;b.addEventListener('pointerdown',e=>{e.preventDefault();keys[k==='e'?'KeyE':k==='Shift'?'Shift':k]=true;if(k==='e')collect()});['pointerup','pointercancel','pointerleave'].forEach(ev=>b.addEventListener(ev,()=>keys[k==='e'?'KeyE':k==='Shift'?'Shift':k]=false))});
+})();
+</script>
+</body></html>
