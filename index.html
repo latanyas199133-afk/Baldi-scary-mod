@@ -57,6 +57,12 @@ let pages=[[5.5,1.5],[13.5,3.5],[2.5,8.5],[10.5,10.5],[13.5,14.5],[1.5,13.5],[7.
 const exitDoor={x:14.5,y:1.5};
 const items=[{x:4.5,y:3.5,type:"bar",taken:false},{x:11.5,y:8.5,type:"soda",taken:false},{x:3.5,y:12.5,type:"scissors",taken:false}];
 const inventory={bar:0,soda:0,scissors:0};
+// Static classroom furniture gives the empty corridors recognizable school spaces.
+const schoolProps=[
+ {x:6.5,y:4.5,type:'desk'},{x:8.5,y:4.5,type:'desk'},
+ {x:5.5,y:10.5,type:'desk'},{x:8.5,y:10.5,type:'desk'},
+ {x:11.5,y:12.5,type:'desk'},{x:4.5,y:14.5,type:'cabinet'}
+];
 const bagEl=document.getElementById("bag");
 const FOV=Math.PI/3,TAU=Math.PI*2;
 function resize(){const d=Math.min(devicePixelRatio||1,1.5);W=canvas.width=Math.floor(innerWidth*d);H=canvas.height=Math.floor(innerHeight*d);canvas.style.width=innerWidth+'px';canvas.style.height=innerHeight+'px';}
@@ -102,9 +108,23 @@ if(flash>0){ctx.fillStyle='rgba(130,0,0,'+flash+')';ctx.fillRect(0,0,W,H);flash=
 const vign=ctx.createRadialGradient(W/2,H/2,H*.15,W/2,H/2,H*.72);vign.addColorStop(0,'transparent');vign.addColorStop(1,'rgba(0,0,0,.72)');ctx.fillStyle=vign;ctx.fillRect(0,0,W,H);
 }
 function drawSprites(){
-const sprites=pages.filter(p=>p[2]!==true).map(p=>({x:p[0],y:p[1],type:'page'}));items.filter(it=>!it.taken).forEach(it=>sprites.push({x:it.x,y:it.y,type:it.type}));if(notebooks===7)sprites.push({x:exitDoor.x,y:exitDoor.y,type:'exit'});sprites.push({x:bully.x,y:bully.y,type:'bully'});sprites.push({x:playtime.x,y:playtime.y,type:'playtime'});sprites.push({x:sweeper.x,y:sweeper.y,type:'sweeper'});sprites.push({x:principal.x,y:principal.y,type:'principal'});sprites.push({x:enemy.x,y:enemy.y,type:'enemy'});sprites.sort((a,b)=>dist2(b)-dist2(a));
+const sprites=pages.filter(p=>p[2]!==true).map(p=>({x:p[0],y:p[1],type:'page'}));items.filter(it=>!it.taken).forEach(it=>sprites.push({x:it.x,y:it.y,type:it.type}));schoolProps.forEach(p=>sprites.push(p));if(notebooks===7)sprites.push({x:exitDoor.x,y:exitDoor.y,type:'exit'});sprites.push({x:bully.x,y:bully.y,type:'bully'});sprites.push({x:playtime.x,y:playtime.y,type:'playtime'});sprites.push({x:sweeper.x,y:sweeper.y,type:'sweeper'});sprites.push({x:principal.x,y:principal.y,type:'principal'});sprites.push({x:enemy.x,y:enemy.y,type:'enemy'});sprites.sort((a,b)=>dist2(b)-dist2(a));
 for(const s of sprites){const dx=s.x-player.x,dy=s.y-player.y,d=Math.hypot(dx,dy),ang=Math.atan2(dy,dx)-player.a;let rel=Math.atan2(Math.sin(ang),Math.cos(ang));if(Math.abs(rel)>FOV*.7||d<.12)continue;const sx=(.5+rel/FOV)*W,idx=Math.max(0,Math.min(zbuf.length-1,Math.floor(sx/(W/zbuf.length))));if(d>zbuf[idx]+.25)continue;const size=Math.min(H*1.2,H*.72/d),y=H/2-size*.5;
-if(s.type==='bar'||s.type==='soda'||s.type==='scissors'){
+if(s.type==='desk'||s.type==='cabinet'){
+ ctx.save();ctx.translate(sx,y+size*.2);
+ if(s.type==='desk'){
+  ctx.fillStyle='#5b3825';ctx.fillRect(-size*.24,size*.02,size*.48,size*.13);
+  ctx.fillStyle='#8b6040';ctx.fillRect(-size*.27,-size*.04,size*.54,size*.09);
+  ctx.fillStyle='#34251d';ctx.fillRect(-size*.21,size*.14,size*.055,size*.25);ctx.fillRect(size*.155,size*.14,size*.055,size*.25);
+  ctx.fillStyle='#d7d0b9';ctx.fillRect(-size*.11,-size*.075,size*.18,size*.025);
+ }else{
+  ctx.fillStyle='#4b5550';ctx.fillRect(-size*.22,-size*.22,size*.44,size*.55);
+  ctx.fillStyle='#788078';ctx.fillRect(-size*.19,-size*.18,size*.38,size*.08);
+  ctx.fillStyle='#252b29';ctx.fillRect(-size*.18,-size*.04,size*.36,size*.025);ctx.fillRect(-size*.18,size*.12,size*.36,size*.025);
+  ctx.fillStyle='#b5aa8d';ctx.fillRect(size*.12,-size*.16,size*.025,size*.025);
+ }
+ ctx.restore();
+ }else if(s.type==='bar'||s.type==='soda'||s.type==='scissors'){
  ctx.save();ctx.translate(sx,y+size*.2);
  if(s.type==='bar'){ctx.fillStyle='#d9b75d';ctx.fillRect(-size*.18,-size*.09,size*.36,size*.18);ctx.strokeStyle='#fff0b0';ctx.strokeRect(-size*.18,-size*.09,size*.36,size*.18);ctx.fillStyle='#6e3c23';ctx.font='bold '+Math.max(8,size*.09)+'px Arial';ctx.textAlign='center';ctx.fillText('BAR',0,size*.035);}
  if(s.type==='soda'){ctx.fillStyle='#b82b26';ctx.fillRect(-size*.12,-size*.2,size*.24,size*.4);ctx.fillStyle='#ddd';ctx.fillRect(-size*.1,-size*.05,size*.2,size*.12);ctx.fillStyle='#aaa';ctx.fillRect(-size*.07,-size*.24,size*.14,size*.05);}
