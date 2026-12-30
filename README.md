@@ -12,6 +12,9 @@ The project currently contains a browser-playable first-person school prototype:
 - an exit door that appears after all seven notebooks are completed
 - sprinting with a recovering stamina reserve
 - Baldi with visible swinging arm and leg animation
+- Principal patrol with sprint-attraction behavior and a temporary detention/reset response
+- Bully patrol that blocks the player's route
+- Playtime patrol with a five-jump jump-rope encounter, including touch-screen input
 - grid-based pursuit routing that can navigate around walls
 - perspective floor tiling and aged institutional wall details
 - procedural layered horror ambience with proximity-reactive pitch, pulse, and intensity
@@ -28,10 +31,11 @@ Open `index.html` in a modern browser. For local testing, a simple static HTTP s
 - F: collect a nearby item
 - 1 / 2 / 3: use Zesty Bar / BSoda / Safety Scissors
 - Touch devices: use the on-screen movement and action controls
+- Playtime encounter: press Space five times, or tap JUMP five times on touchscreens
 
 ## Development roadmap
 1. First-person school prototype and initial environment pass — implemented; requires gameplay testing
-2. Character animation and wall-aware pursuit — first pass implemented; requires tuning
+2. Character animation, three additional character behaviors, and wall-aware Baldi pursuit — first pass implemented; requires gameplay testing and tuning
 3. Layered horror ambience and dynamic chase tension — first pass implemented; requires audio/gameplay testing
 4. Larger school with distinct classrooms, doors, and a more complete level layout
 5. Expand the character and item roster with independently created art and audio
