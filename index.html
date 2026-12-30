@@ -68,6 +68,7 @@ const FOV=Math.PI/3,TAU=Math.PI*2;
 function resize(){const d=Math.min(devicePixelRatio||1,1.5);W=canvas.width=Math.floor(innerWidth*d);H=canvas.height=Math.floor(innerHeight*d);canvas.style.width=innerWidth+'px';canvas.style.height=innerHeight+'px';}
 addEventListener('resize',resize);resize();
 function wall(x,y){return x<0||y<0||x>=MW||y>=MH||map[Math.floor(y)][Math.floor(x)]==='#'}
+function blocked(x,y){if(wall(x,y))return true;return schoolProps.some(p=>Math.hypot(x-p.x,y-p.y)<(p.type==='desk'?.39:.43));}
 function audioStart(){try{
  audio=new(window.AudioContext||window.webkitAudioContext)();
  const master=audio.createGain();master.gain.value=.72;master.connect(audio.destination);
@@ -207,7 +208,7 @@ ctx.fillStyle='#6e1717';ctx.fillRect(-head*.29,s*.35,head*.58,s*.045);
 ctx.save();ctx.translate(body*.46,s*.44);ctx.rotate(gait*.22);ctx.strokeStyle='#d9c9a1';ctx.lineWidth=Math.max(2,s*.025);ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(body*.25,s*.3);ctx.stroke();ctx.restore();
 ctx.restore();
 }
-function move(dt){if(dead||won||questionOpen||ropeChallenge)return;const forward=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0),turn=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0);const sprint=!!keys.Shift&&player.stamina>.05&&forward>0;player.a+=turn*2.25*dt;const sp=(sprint?3.15:2.05)*dt;if(sprint)player.stamina=Math.max(0,player.stamina-dt*.32);else player.stamina=Math.min(1,player.stamina+dt*.18);const nx=player.x+Math.cos(player.a)*forward*sp,ny=player.y+Math.sin(player.a)*forward*sp;if(!wall(nx+.18*Math.sign(forward),player.y))player.x=nx;if(!wall(player.x,ny+.18*Math.sign(forward)))player.y=ny;
+function move(dt){if(dead||won||questionOpen||ropeChallenge)return;const forward=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0),turn=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0);const sprint=!!keys.Shift&&player.stamina>.05&&forward>0;player.a+=turn*2.25*dt;const sp=(sprint?3.15:2.05)*dt;if(sprint)player.stamina=Math.max(0,player.stamina-dt*.32);else player.stamina=Math.min(1,player.stamina+dt*.18);const nx=player.x+Math.cos(player.a)*forward*sp,ny=player.y+Math.sin(player.a)*forward*sp;if(!blocked(nx+.18*Math.sign(forward),player.y))player.x=nx;if(!blocked(player.x,ny+.18*Math.sign(forward)))player.y=ny;
  // Gotta Sweep patrols the cross-corridor and pushes the player along its route.
  sweeper.x+=sweeper.dir*.82*dt;
  if(sweeper.x>11.25)sweeper.dir=-1;if(sweeper.x<4.5)sweeper.dir=1;
