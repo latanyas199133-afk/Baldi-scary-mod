@@ -2,15 +2,17 @@
 
 An original, independently built horror-game project inspired by the classic school-survival formula.
 
-## Current status
-This repository is the home of the Android + Windows PC project. The first development milestone is a browser-playable prototype with:
-- first-person school exploration
+## Current prototype
+The project currently contains a browser-playable first-person school prototype:
+- first-person ray-cast school corridors
 - keyboard and touch movement
-- notebook collection
-- a pursuing Baldi prototype
-- escalating chase tension
+- five collectible notebooks
+- sprinting with a recovering stamina reserve
+- Baldi with visible swinging arm and leg animation
+- grid-based pursuit routing that can navigate around walls
+- procedural ambient tone and escalating proximity tension
 
-This is an unofficial fan project. It is not affiliated with or endorsed by Basically Games. Original game assets, sounds, and source code are not included; project visuals and code are independently created.
+The JavaScript syntax has been checked, but the game has not yet been fully play-tested across browsers or devices. This is not yet an Android APK or Windows installer.
 
 ## Run
 Open `index.html` in a modern browser. For local testing, a simple static HTTP server is recommended.
@@ -21,11 +23,15 @@ Open `index.html` in a modern browser. For local testing, a simple static HTTP s
 - E: collect a nearby notebook
 - Touch devices: use the on-screen controls
 
-## Roadmap
-1. Playable first-person school prototype
-2. Better character models and animated pursuit
+## Development roadmap
+1. First-person school prototype — implemented; requires gameplay testing
+2. Character animation and wall-aware pursuit — first pass implemented; requires tuning
 3. Original horror soundscape and chase music
-4. Classic-style characters, items, notebooks, and school systems
-5. Android and Windows packaging, performance and device testing
+4. Larger school, proper exit objective, and more complete notebook loop
+5. Classic-inspired character/item roster with independently created art and audio
+6. Android and Windows packaging, performance and device testing
 
 No milestone is considered complete until it has been run and tested.
+
+## Fan-project notice
+This is an unofficial fan-made project and is not affiliated with or endorsed by Basically Games. All project code, graphics, and audio are independently created. Original game source code and proprietary assets are not included.
