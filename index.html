@@ -5,19 +5,29 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Baldi's Basics: Scary Edition — Prototype</title>
 <style>
-:root{color-scheme:dark}*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#08090b;font-family:Arial,sans-serif}#game{display:block;width:100%;height:100%;image-rendering:pixelated}#hud{position:fixed;inset:0;pointer-events:none;color:#fff;text-shadow:0 2px 5px #000}#top{position:absolute;top:14px;left:14px;font-weight:900;letter-spacing:1px;font-size:14px}#count{font-size:20px;color:#ffe36e}#hint{position:absolute;bottom:22px;left:50%;transform:translateX(-50%);font-size:14px;text-align:center;background:#0009;padding:9px 14px;border:1px solid #ffffff33;border-radius:5px;max-width:90%}#cross{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:20px;color:#fff9}#start{position:fixed;inset:0;background:radial-gradient(ellipse,#26312d 0%,#090b0c 75%);display:flex;align-items:center;justify-content:center;text-align:center;color:white;padding:24px}#card{max-width:520px}h1{font-size:clamp(30px,7vw,54px);line-height:.95;margin:0 0 12px;color:#f2e7c9;text-shadow:0 4px 0 #4b1515,0 0 25px #e33}#card p{color:#c8c8c8;line-height:1.5}button{pointer-events:auto;background:#9d2222;border:2px solid #e7b7a0;color:white;font-weight:900;font-size:18px;padding:13px 28px;border-radius:4px;cursor:pointer}#touch{position:fixed;inset:auto 0 16px;display:none;justify-content:space-between;padding:0 18px;pointer-events:none}#touch .pad{display:grid;grid-template-columns:repeat(3,48px);grid-template-rows:repeat(2,48px);gap:5px;pointer-events:auto}#touch button{padding:0;font-size:18px;background:#111b;border:1px solid #fff8;border-radius:50%;touch-action:none}#touch .actions{display:flex;gap:9px;align-items:end;pointer-events:auto}#touch .actions button{width:58px;height:58px;font-size:12px}@media(pointer:coarse){#touch{display:flex}#hint{bottom:145px}}
+:root{color-scheme:dark}*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#08090b;font-family:Arial,sans-serif}#game{display:block;width:100%;height:100%;image-rendering:pixelated}#hud{position:fixed;inset:0;pointer-events:none;color:#fff;text-shadow:0 2px 5px #000}#top{position:absolute;top:14px;left:14px;font-weight:900;letter-spacing:1px;font-size:14px}#count{font-size:20px;color:#ffe36e}#hint{position:absolute;bottom:22px;left:50%;transform:translateX(-50%);font-size:14px;text-align:center;background:#0009;padding:9px 14px;border:1px solid #ffffff33;border-radius:5px;max-width:90%}#cross{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:20px;color:#fff9}#start{position:fixed;inset:0;background:radial-gradient(ellipse,#26312d 0%,#090b0c 75%);display:flex;align-items:center;justify-content:center;text-align:center;color:white;padding:24px}#card{max-width:520px}h1{font-size:clamp(30px,7vw,54px);line-height:.95;margin:0 0 12px;color:#f2e7c9;text-shadow:0 4px 0 #4b1515,0 0 25px #e33}#card p{color:#c8c8c8;line-height:1.5}button{pointer-events:auto;background:#9d2222;border:2px solid #e7b7a0;color:white;font-weight:900;font-size:18px;padding:13px 28px;border-radius:4px;cursor:pointer}#touch{position:fixed;inset:auto 0 16px;display:none;justify-content:space-between;padding:0 18px;pointer-events:none}#touch .pad{display:grid;grid-template-columns:repeat(3,48px);grid-template-rows:repeat(2,48px);gap:5px;pointer-events:auto}#touch button{padding:0;font-size:18px;background:#111b;border:1px solid #fff8;border-radius:50%;touch-action:none}#touch .actions{display:flex;gap:9px;align-items:end;pointer-events:auto}#touch .actions button{width:58px;height:58px;font-size:12px}
+#notebookPanel{display:none;position:fixed;inset:0;z-index:5;background:#000c;align-items:center;justify-content:center;padding:18px;color:#171717}
+#notebookCard{width:min(520px,100%);background:#e9e1c9;border:7px solid #7b1717;box-shadow:0 12px 60px #000;padding:20px;text-align:center}
+#notebookCard h2{margin:0 0 6px;font-size:28px;color:#7b1717}
+#notebookCard p{margin:6px 0 14px}
+#problems{display:grid;gap:9px;text-align:left}
+.problem{display:flex;align-items:center;justify-content:space-between;gap:12px;font-weight:bold}
+.problem input{width:110px;padding:9px;font-size:18px;border:2px solid #777;background:white;color:#111}
+#notebookCard button{margin-top:14px}
+@media(pointer:coarse){#touch{display:flex}#hint{bottom:145px}}
 </style>
 </head>
 <body>
 <canvas id="game"></canvas>
-<div id="hud"><div id="top">NOTEBOOKS <span id="count">0 / 5</span><div id="status">THE SCHOOL IS QUIET.</div></div><div id="cross">+</div><div id="hint">WASD / arrows to move · Shift to run · E to collect</div></div>
+<div id="hud"><div id="top">NOTEBOOKS <span id="count">0 / 7</span><div id="status">THE SCHOOL IS QUIET.</div></div><div id="cross">+</div><div id="hint">WASD / arrows to move · Shift to run · E to collect</div></div>
 <div id="touch"><div class="pad"><span></span><button data-key="ArrowUp">▲</button><span></span><button data-key="ArrowLeft">◀</button><button data-key="ArrowDown">▼</button><button data-key="ArrowRight">▶</button></div><div class="actions"><button data-key="Shift">RUN</button><button data-key="e">GET</button></div></div>
-<div id="start"><div id="card"><h1>BALDI'S BASICS<br>SCARY EDITION</h1><p>A school that should feel familiar.<br>A teacher who should not be this close.</p><p><b>Prototype 02 — The Empty Hall</b><br>Find five notebooks. Do not let Baldi catch you.</p><button id="begin">ENTER THE SCHOOL</button><p style="font-size:11px">Original fan-made prototype · Dynamic horror soundscape · Use headphones</p></div></div>
+<div id="notebookPanel"><div id="notebookCard"><h2>NOTEBOOK CHECK</h2><p>Solve all three problems to keep the notebook.</p><form id="answerForm"><div id="problems"></div><button type="submit">CHECK ANSWERS</button></form><p id="answerFeedback" aria-live="polite"></p></div></div>
+<div id="start"><div id="card"><h1>BALDI'S BASICS<br>SCARY EDITION</h1><p>A school that should feel familiar.<br>A teacher who should not be this close.</p><p><b>Prototype 02 — The Empty Hall</b><br>Find all seven notebooks, answer the problems, then reach the exit. Do not let Baldi catch you.</p><button id="begin">ENTER THE SCHOOL</button><p style="font-size:11px">Original fan-made prototype · Dynamic horror soundscape · Use headphones</p></div></div>
 <script>
 (()=>{
 const canvas=document.getElementById('game'),ctx=canvas.getContext('2d',{alpha:false});
 const countEl=document.getElementById('count'),statusEl=document.getElementById('status'),hint=document.getElementById('hint');
-let W=0,H=0,zbuf=[],running=false,dead=false,won=false,last=0,keys={},audio=null,notebooks=0,flash=0;
+let W=0,H=0,zbuf=[],running=false,dead=false,won=false,last=0,keys={},audio=null,notebooks=0,flash=0,questionOpen=false,activePage=-1,wrongAnswers=0;
 const map=[
 "################",
 "#......#.......#",
@@ -39,7 +49,8 @@ const map=[
 const MW=map[0].length,MH=map.length;
 const player={x:2.5,y:2.5,a:0,stamina:1};
 const enemy={x:12.5,y:12.5,step:0,speed:.72};
-let pages=[[5.5,1.5],[13.5,3.5],[2.5,8.5],[10.5,10.5],[13.5,14.5]];
+let pages=[[5.5,1.5],[13.5,3.5],[2.5,8.5],[10.5,10.5],[13.5,14.5],[1.5,13.5],[7.5,7.5]];
+const exitDoor={x:14.5,y:1.5};
 const FOV=Math.PI/3,TAU=Math.PI*2;
 function resize(){const d=Math.min(devicePixelRatio||1,1.5);W=canvas.width=Math.floor(innerWidth*d);H=canvas.height=Math.floor(innerHeight*d);canvas.style.width=innerWidth+'px';canvas.style.height=innerHeight+'px';}
 addEventListener('resize',resize);resize();
@@ -84,9 +95,9 @@ if(flash>0){ctx.fillStyle='rgba(130,0,0,'+flash+')';ctx.fillRect(0,0,W,H);flash=
 const vign=ctx.createRadialGradient(W/2,H/2,H*.15,W/2,H/2,H*.72);vign.addColorStop(0,'transparent');vign.addColorStop(1,'rgba(0,0,0,.72)');ctx.fillStyle=vign;ctx.fillRect(0,0,W,H);
 }
 function drawSprites(){
-const sprites=pages.filter(p=>p[2]!==true).map(p=>({x:p[0],y:p[1],type:'page'}));sprites.push({x:enemy.x,y:enemy.y,type:'enemy'});sprites.sort((a,b)=>dist2(b)-dist2(a));
+const sprites=pages.filter(p=>p[2]!==true).map(p=>({x:p[0],y:p[1],type:'page'}));if(notebooks===7)sprites.push({x:exitDoor.x,y:exitDoor.y,type:'exit'});sprites.push({x:enemy.x,y:enemy.y,type:'enemy'});sprites.sort((a,b)=>dist2(b)-dist2(a));
 for(const s of sprites){const dx=s.x-player.x,dy=s.y-player.y,d=Math.hypot(dx,dy),ang=Math.atan2(dy,dx)-player.a;let rel=Math.atan2(Math.sin(ang),Math.cos(ang));if(Math.abs(rel)>FOV*.7||d<.12)continue;const sx=(.5+rel/FOV)*W,idx=Math.max(0,Math.min(zbuf.length-1,Math.floor(sx/(W/zbuf.length))));if(d>zbuf[idx]+.25)continue;const size=Math.min(H*1.2,H*.72/d),y=H/2-size*.5;
-if(s.type==='page'){ctx.save();ctx.translate(sx,y+size*.2);ctx.rotate(-.08);ctx.fillStyle='#e6dfc5';ctx.fillRect(-size*.17,-size*.22,size*.34,size*.44);ctx.fillStyle='#8c2525';ctx.fillRect(-size*.12,-size*.12,size*.24,size*.035);ctx.fillStyle='#333';for(let k=0;k<3;k++)ctx.fillRect(-size*.12,-size*.04+k*size*.07,size*.24,size*.012);ctx.restore();}
+if(s.type==='exit'){ctx.save();ctx.translate(sx,y+size*.2);ctx.fillStyle='#173b2b';ctx.fillRect(-size*.2,-size*.34,size*.4,size*.68);ctx.strokeStyle='#d8bd72';ctx.lineWidth=Math.max(2,size*.025);ctx.strokeRect(-size*.2,-size*.34,size*.4,size*.68);ctx.fillStyle='#e6d59a';ctx.beginPath();ctx.arc(size*.12,0,size*.025,0,TAU);ctx.fill();ctx.restore();}else if(s.type==='page'){ctx.save();ctx.translate(sx,y+size*.2);ctx.rotate(-.08);ctx.fillStyle='#e6dfc5';ctx.fillRect(-size*.17,-size*.22,size*.34,size*.44);ctx.fillStyle='#8c2525';ctx.fillRect(-size*.12,-size*.12,size*.24,size*.035);ctx.fillStyle='#333';for(let k=0;k<3;k++)ctx.fillRect(-size*.12,-size*.04+k*size*.07,size*.24,size*.012);ctx.restore();}
 else drawBaldi(sx,y,size,d);
 }
 }
@@ -118,7 +129,7 @@ ctx.fillStyle='#6e1717';ctx.fillRect(-head*.29,s*.35,head*.58,s*.045);
 ctx.save();ctx.translate(body*.46,s*.44);ctx.rotate(gait*.22);ctx.strokeStyle='#d9c9a1';ctx.lineWidth=Math.max(2,s*.025);ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(body*.25,s*.3);ctx.stroke();ctx.restore();
 ctx.restore();
 }
-function move(dt){if(dead||won)return;const forward=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0),turn=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0);const sprint=!!keys.Shift&&player.stamina>.05&&forward>0;player.a+=turn*2.25*dt;const sp=(sprint?3.15:2.05)*dt;if(sprint)player.stamina=Math.max(0,player.stamina-dt*.32);else player.stamina=Math.min(1,player.stamina+dt*.18);const nx=player.x+Math.cos(player.a)*forward*sp,ny=player.y+Math.sin(player.a)*forward*sp;if(!wall(nx+.18*Math.sign(forward),player.y))player.x=nx;if(!wall(player.x,ny+.18*Math.sign(forward)))player.y=ny;
+function move(dt){if(dead||won||questionOpen)return;const forward=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0),turn=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0);const sprint=!!keys.Shift&&player.stamina>.05&&forward>0;player.a+=turn*2.25*dt;const sp=(sprint?3.15:2.05)*dt;if(sprint)player.stamina=Math.max(0,player.stamina-dt*.32);else player.stamina=Math.min(1,player.stamina+dt*.18);const nx=player.x+Math.cos(player.a)*forward*sp,ny=player.y+Math.sin(player.a)*forward*sp;if(!wall(nx+.18*Math.sign(forward),player.y))player.x=nx;if(!wall(player.x,ny+.18*Math.sign(forward)))player.y=ny;
 const ex=player.x-enemy.x,ey=player.y-enemy.y,ed=Math.hypot(ex,ey);if(ed<.68){dead=true;flash=.7;sound(65,.8,.15,'sawtooth');statusEl.textContent='HE CAUGHT YOU.';hint.textContent='THE BELL HAS ALREADY RUNG.';setTimeout(showEnd,900);return;}
 const chaseSpeed=enemy.speed+(notebooks*.11);
 if(ed<10){
@@ -156,13 +167,62 @@ if(ed<10){
   else statusEl.textContent='FOOTSTEPS IN THE DISTANCE...';
  }else{statusEl.textContent='THE SCHOOL IS QUIET.';if(audio?.base){audio.base.gain.setTargetAtTime(.018,audio.currentTime,.5);audio.drone.frequency.setTargetAtTime(43,audio.currentTime,.5);audio.overtone.frequency.setTargetAtTime(65.4,audio.currentTime,.5);audio.pulse.gain.setTargetAtTime(0,audio.currentTime,.3)}}
 }
-function collect(){if(dead||won)return;let best=-1,bd=1.15;pages.forEach((p,i)=>{if(p[2])return;const d=Math.hypot(p[0]-player.x,p[1]-player.y);if(d<bd){best=i;bd=d}});if(best>=0){pages[best][2]=true;notebooks++;countEl.textContent=notebooks+' / 5';sound(560,.12,.06,'sine');sound(760,.1,.04,'sine');hint.textContent=notebooks===5?'ALL NOTEBOOKS FOUND. NOW GET OUT.':'Notebook collected. Keep moving.';if(notebooks===5){won=true;statusEl.textContent='THE EXIT IS OPEN... OR IS IT?';hint.textContent='You found all five notebooks. Prototype complete!';sound(330,.6,.08,'triangle')}}else{hint.textContent='No notebook close enough.';setTimeout(()=>hint.textContent='WASD / arrows to move · Shift to run · E to collect',1400)}}
+function collect(){
+ if(dead||won||questionOpen)return;
+ if(notebooks===7){
+  if(Math.hypot(exitDoor.x-player.x,exitDoor.y-player.y)<1.35){won=true;statusEl.textContent='YOU ESCAPED...';hint.textContent='THE BELL RINGS. BUT THE HALL IS NOT EMPTY.';sound(420,.7,.09,'triangle');setTimeout(showVictory,800);}
+  else{hint.textContent='Find the exit door. It is marked in green.';setTimeout(()=>hint.textContent='WASD / arrows to move · Shift to run · E to interact',1800);}
+  return;
+ }
+ let best=-1,bd=1.25;
+ pages.forEach((p,i)=>{if(p[2])return;const d=Math.hypot(p[0]-player.x,p[1]-player.y);if(d<bd){best=i;bd=d}});
+ if(best>=0){openNotebook(best);return;}
+ hint.textContent='No notebook close enough.';setTimeout(()=>hint.textContent='WASD / arrows to move · Shift to run · E to interact',1400);
+}
+const questionSets=[
+ [{q:'3 + 4 =',a:7},{q:'8 - 5 =',a:3},{q:'2 × 6 =',a:12}],
+ [{q:'9 + 6 =',a:15},{q:'14 - 8 =',a:6},{q:'3 × 7 =',a:21}],
+ [{q:'12 ÷ 3 =',a:4},{q:'5 × 5 =',a:25},{q:'18 - 9 =',a:9}],
+ [{q:'16 + 7 =',a:23},{q:'30 ÷ 5 =',a:6},{q:'8 × 4 =',a:32}],
+ [{q:'45 - 19 =',a:26},{q:'7 × 8 =',a:56},{q:'36 ÷ 6 =',a:6}],
+ [{q:'23 + 18 =',a:41},{q:'9 × 9 =',a:81},{q:'64 ÷ 8 =',a:8}],
+ [{q:'100 - 37 =',a:63},{q:'12 × 6 =',a:72},{q:'81 ÷ 9 =',a:9}]
+];
+function openNotebook(index){
+ activePage=index;questionOpen=true;keys={};
+ const set=questionSets[index],host=document.getElementById('problems');
+ host.innerHTML=set.map((v,i)=>'<label class="problem"><span>'+(i+1)+'. '+v.q+'</span><input inputmode="numeric" autocomplete="off" required aria-label="Answer '+(i+1)+'"></label>').join('');
+ document.getElementById('answerFeedback').textContent='';
+ document.getElementById('notebookPanel').style.display='flex';
+ const first=host.querySelector('input');if(first)first.focus();
+}
+document.getElementById('answerForm').addEventListener('submit',e=>{
+ e.preventDefault();if(!questionOpen)return;
+ const inputs=[...document.querySelectorAll('#problems input')],set=questionSets[activePage];
+ const correct=inputs.every((el,i)=>el.value.trim()!==''&&Number(el.value)===set[i].a);
+ if(correct){
+  pages[activePage][2]=true;notebooks++;countEl.textContent=notebooks+' / 7';
+  sound(560,.12,.06,'sine');sound(760,.1,.04,'sine');
+  document.getElementById('answerFeedback').textContent='All correct. Notebook collected.';
+  statusEl.textContent='ANOTHER NOTEBOOK... HE HEARD THAT.';
+  setTimeout(()=>{document.getElementById('notebookPanel').style.display='none';questionOpen=false;hint.textContent=notebooks===7?'ALL SEVEN NOTEBOOKS. FIND THE EXIT.':'Notebook collected. Keep moving.';},850);
+ }else{
+  wrongAnswers++;enemy.speed=Math.min(1.65,enemy.speed+.16);enemy.repath=0;
+  document.getElementById('answerFeedback').textContent='That is incorrect. Baldi is getting faster.';
+  sound(90,.35,.12,'sawtooth');
+  setTimeout(()=>{document.getElementById('notebookPanel').style.display='none';questionOpen=false;hint.textContent='Wrong answers make him faster. Keep moving.';},1100);
+ }
+});
+function showVictory(){
+ document.getElementById('start').style.display='flex';
+ document.getElementById('card').innerHTML='<h1>YOU ESCAPED</h1><p>You found seven notebooks and made it out of the school.</p><p>But somewhere behind you, a ruler taps against the floor.</p><button onclick="location.reload()">PLAY AGAIN</button>';
+}
 function showEnd(){document.getElementById('start').style.display='flex';document.getElementById('card').innerHTML='<h1>CLASS DISMISSED</h1><p>Baldi found you in the empty hall.</p><button onclick="location.reload()">TRY AGAIN</button>'}
 function frame(t){if(!running)return;const dt=Math.min(.04,(t-last)/1000||0);last=t;move(dt);render();requestAnimationFrame(frame)}
 document.getElementById('begin').onclick=()=>{document.getElementById('start').style.display='none';audioStart();running=true;last=performance.now();requestAnimationFrame(frame)};
-addEventListener('keydown',e=>{keys[e.code]=true;if(e.code==='KeyE'||e.code==='Space')collect();if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(e.code))e.preventDefault()});
+addEventListener('keydown',e=>{keys[e.code]=true;if((e.code==='KeyE'||e.code==='Space')&&!questionOpen)collect();if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(e.code))e.preventDefault()});
 addEventListener('keyup',e=>keys[e.code]=false);
-document.querySelectorAll('#touch button').forEach(b=>{const k=b.dataset.key;b.addEventListener('pointerdown',e=>{e.preventDefault();keys[k==='e'?'KeyE':k==='Shift'?'Shift':k]=true;if(k==='e')collect()});['pointerup','pointercancel','pointerleave'].forEach(ev=>b.addEventListener(ev,()=>keys[k==='e'?'KeyE':k==='Shift'?'Shift':k]=false))});
+document.querySelectorAll('#touch button').forEach(b=>{const k=b.dataset.key;b.addEventListener('pointerdown',e=>{e.preventDefault();keys[k==='e'?'KeyE':k==='Shift'?'Shift':k]=true;if(k==='e'&&!questionOpen)collect()});['pointerup','pointercancel','pointerleave'].forEach(ev=>b.addEventListener(ev,()=>keys[k==='e'?'KeyE':k==='Shift'?'Shift':k]=false))});
 })();
 </script>
 </body></html>
