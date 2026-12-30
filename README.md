@@ -10,7 +10,8 @@ The project currently contains a browser-playable first-person school prototype:
 - sprinting with a recovering stamina reserve
 - Baldi with visible swinging arm and leg animation
 - grid-based pursuit routing that can navigate around walls
-- procedural ambient tone and escalating proximity tension
+- perspective floor tiling and aged institutional wall details
+- procedural layered horror ambience with proximity-reactive pitch, pulse, and intensity
 
 The JavaScript syntax has been checked, but the game has not yet been fully play-tested across browsers or devices. This is not yet an Android APK or Windows installer.
 
@@ -24,9 +25,9 @@ Open `index.html` in a modern browser. For local testing, a simple static HTTP s
 - Touch devices: use the on-screen controls
 
 ## Development roadmap
-1. First-person school prototype — implemented; requires gameplay testing
+1. First-person school prototype and initial environment pass — implemented; requires gameplay testing
 2. Character animation and wall-aware pursuit — first pass implemented; requires tuning
-3. Original horror soundscape and chase music
+3. Layered horror ambience and dynamic chase tension — first pass implemented; requires audio/gameplay testing
 4. Larger school, proper exit objective, and more complete notebook loop
 5. Classic-inspired character/item roster with independently created art and audio
 6. Android and Windows packaging, performance and device testing
