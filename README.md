@@ -6,14 +6,16 @@ An original, independently built horror-game project inspired by the classic sch
 The project currently contains a browser-playable first-person school prototype:
 - first-person ray-cast school corridors
 - keyboard and touch movement
-- five collectible notebooks
+- seven collectible notebooks, each protected by a three-question math check
+- wrong answers increase Baldi's pursuit speed
+- an exit door that appears after all seven notebooks are completed
 - sprinting with a recovering stamina reserve
 - Baldi with visible swinging arm and leg animation
 - grid-based pursuit routing that can navigate around walls
 - perspective floor tiling and aged institutional wall details
 - procedural layered horror ambience with proximity-reactive pitch, pulse, and intensity
 
-The JavaScript syntax has been checked, but the game has not yet been fully play-tested across browsers or devices. This is not yet an Android APK or Windows installer.
+The JavaScript syntax has been checked after the notebook and exit implementation, but the game has not yet been fully play-tested across browsers or devices. This is not yet an Android APK or Windows installer.
 
 ## Run
 Open `index.html` in a modern browser. For local testing, a simple static HTTP server is recommended.
@@ -28,7 +30,7 @@ Open `index.html` in a modern browser. For local testing, a simple static HTTP s
 1. First-person school prototype and initial environment pass — implemented; requires gameplay testing
 2. Character animation and wall-aware pursuit — first pass implemented; requires tuning
 3. Layered horror ambience and dynamic chase tension — first pass implemented; requires audio/gameplay testing
-4. Larger school, proper exit objective, and more complete notebook loop
+4. Larger school with distinct classrooms, doors, and a more complete level layout
 5. Classic-inspired character/item roster with independently created art and audio
 6. Android and Windows packaging, performance and device testing
 
