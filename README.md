@@ -17,7 +17,8 @@ The project currently contains a browser-playable first-person school prototype:
 - Playtime patrol with a five-jump jump-rope encounter, including touch-screen input
 - Gotta Sweep patrols a cross-corridor and pushes the player along its route
 - grid-based pursuit routing that can navigate around walls
-- perspective floor tiling and aged institutional wall details
+- perspective floor tiling, aged institutional wall details, classroom desks, and a storage cabinet
+- player collision around classroom furniture, with all notebook and exit routes checked for reachability
 - procedural layered horror ambience with proximity-reactive pitch, pulse, and intensity
 
 The JavaScript syntax has been checked after the notebook and exit implementation, but the game has not yet been fully play-tested across browsers or devices. This is not yet an Android APK or Windows installer.
@@ -38,7 +39,7 @@ Open `index.html` in a modern browser. For local testing, a simple static HTTP s
 1. First-person school prototype and initial environment pass — implemented; requires gameplay testing
 2. Character animation, four additional character behaviors, and wall-aware Baldi pursuit — first pass implemented; requires gameplay testing and tuning
 3. Layered horror ambience and dynamic chase tension — first pass implemented; requires audio/gameplay testing
-4. Larger school with distinct classrooms, doors, and a more complete level layout
+4. Larger school with distinct classrooms, doorways, and a more complete level layout — initial furniture pass added; room architecture still needed
 5. Expand the character and item roster with independently created art and audio
 6. Android and Windows packaging, performance and device testing
 
