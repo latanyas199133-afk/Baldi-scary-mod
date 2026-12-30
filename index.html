@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Baldi's Basics: Scary Edition — Prototype</title>
 <style>
-:root{color-scheme:dark}*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#08090b;font-family:Arial,sans-serif}#game{display:block;width:100%;height:100%;image-rendering:pixelated}#hud{position:fixed;inset:0;pointer-events:none;color:#fff;text-shadow:0 2px 5px #000}#top{position:absolute;top:14px;left:14px;font-weight:900;letter-spacing:1px;font-size:14px}#count{font-size:20px;color:#ffe36e}#bag{margin-top:5px;color:#d7d7c7;font-size:12px;letter-spacing:.3px}#hint{position:absolute;bottom:22px;left:50%;transform:translateX(-50%);font-size:14px;text-align:center;background:#0009;padding:9px 14px;border:1px solid #ffffff33;border-radius:5px;max-width:90%}#cross{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:20px;color:#fff9}#start{position:fixed;inset:0;background:radial-gradient(ellipse,#26312d 0%,#090b0c 75%);display:flex;align-items:center;justify-content:center;text-align:center;color:white;padding:24px}#card{max-width:520px}h1{font-size:clamp(30px,7vw,54px);line-height:.95;margin:0 0 12px;color:#f2e7c9;text-shadow:0 4px 0 #4b1515,0 0 25px #e33}#card p{color:#c8c8c8;line-height:1.5}button{pointer-events:auto;background:#9d2222;border:2px solid #e7b7a0;color:white;font-weight:900;font-size:18px;padding:13px 28px;border-radius:4px;cursor:pointer}#touch{position:fixed;inset:auto 0 16px;display:none;justify-content:space-between;padding:0 18px;pointer-events:none}#touch .pad{display:grid;grid-template-columns:repeat(3,48px);grid-template-rows:repeat(2,48px);gap:5px;pointer-events:auto}#touch button{padding:0;font-size:18px;background:#111b;border:1px solid #fff8;border-radius:50%;touch-action:none}#touch .actions{display:flex;gap:9px;align-items:end;pointer-events:auto}#touch .actions button{width:58px;height:58px;font-size:12px}
+:root{color-scheme:dark}*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#08090b;font-family:Arial,sans-serif}#game{display:block;width:100%;height:100%;image-rendering:pixelated}#hud{position:fixed;inset:0;pointer-events:none;color:#fff;text-shadow:0 2px 5px #000}#top{position:absolute;top:14px;left:14px;font-weight:900;letter-spacing:1px;font-size:14px}#count{font-size:20px;color:#ffe36e}#bag{margin-top:5px;color:#d7d7c7;font-size:12px;letter-spacing:.3px}#hint{position:absolute;bottom:22px;left:50%;transform:translateX(-50%);font-size:14px;text-align:center;background:#0009;padding:9px 14px;border:1px solid #ffffff33;border-radius:5px;max-width:90%}#cross{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:20px;color:#fff9}#start{position:fixed;inset:0;background:radial-gradient(ellipse,#26312d 0%,#090b0c 75%);display:flex;align-items:center;justify-content:center;text-align:center;color:white;padding:24px}#card{max-width:520px}h1{font-size:clamp(30px,7vw,54px);line-height:.95;margin:0 0 12px;color:#f2e7c9;text-shadow:0 4px 0 #4b1515,0 0 25px #e33}#card p{color:#c8c8c8;line-height:1.5}button{pointer-events:auto;background:#9d2222;border:2px solid #e7b7a0;color:white;font-weight:900;font-size:18px;padding:13px 28px;border-radius:4px;cursor:pointer}#touch{position:fixed;inset:auto 0 16px;display:none;justify-content:space-between;padding:0 18px;pointer-events:none}#touch .pad{display:grid;grid-template-columns:repeat(3,48px);grid-template-rows:repeat(2,48px);gap:5px;pointer-events:auto}#touch button{padding:0;font-size:18px;background:#111b;border:1px solid #fff8;border-radius:50%;touch-action:none}#touch .actions{display:flex;gap:9px;align-items:end;pointer-events:auto}#touch .actions button{width:clamp(43px,12vw,58px);height:clamp(43px,12vw,58px);font-size:clamp(9px,2.6vw,12px)}
 #notebookPanel{display:none;position:fixed;inset:0;z-index:5;background:#000c;align-items:center;justify-content:center;padding:18px;color:#171717}
 #notebookCard{width:min(520px,100%);background:#e9e1c9;border:7px solid #7b1717;box-shadow:0 12px 60px #000;padding:20px;text-align:center}
 #notebookCard h2{margin:0 0 6px;font-size:28px;color:#7b1717}
@@ -20,7 +20,7 @@
 <body>
 <canvas id="game"></canvas>
 <div id="hud"><div id="top">NOTEBOOKS <span id="count">0 / 7</span><div id="status">THE SCHOOL IS QUIET.</div><div id="bag">ITEMS: 1 BAR · 2 SODA · 3 SCISSORS</div></div><div id="cross">+</div><div id="hint">WASD / arrows to move · Shift to run · E notebooks/exit · F items · 1–3 use items</div></div>
-<div id="touch"><div class="pad"><span></span><button data-key="ArrowUp">▲</button><span></span><button data-key="ArrowLeft">◀</button><button data-key="ArrowDown">▼</button><button data-key="ArrowRight">▶</button></div><div class="actions"><button data-key="Shift">RUN</button><button data-key="e">GET</button><button data-key="f">ITEM</button></div></div>
+<div id="touch"><div class="pad"><span></span><button data-key="ArrowUp">▲</button><span></span><button data-key="ArrowLeft">◀</button><button data-key="ArrowDown">▼</button><button data-key="ArrowRight">▶</button></div><div class="actions"><button data-key="Shift">RUN</button><button data-key="e">GET</button><button data-key="f">GET ITEM</button><button data-use="1">BAR</button><button data-use="2">SODA</button><button data-use="3">SHEARS</button></div></div>
 <div id="notebookPanel"><div id="notebookCard"><h2>NOTEBOOK CHECK</h2><p>Solve all three problems to keep the notebook.</p><form id="answerForm"><div id="problems"></div><button type="submit">CHECK ANSWERS</button></form><p id="answerFeedback" aria-live="polite"></p></div></div>
 <div id="start"><div id="card"><h1>BALDI'S BASICS<br>SCARY EDITION</h1><p>A school that should feel familiar.<br>A teacher who should not be this close.</p><p><b>Prototype 02 — The Empty Hall</b><br>Find all seven notebooks, answer the problems, then reach the exit. Do not let Baldi catch you.</p><button id="begin">ENTER THE SCHOOL</button><p style="font-size:11px">Original fan-made prototype · Dynamic horror soundscape · Use headphones</p></div></div>
 <script>
@@ -49,6 +49,7 @@ const map=[
 const MW=map[0].length,MH=map.length;
 const player={x:2.5,y:2.5,a:0,stamina:1};
 const enemy={x:12.5,y:12.5,step:0,speed:.72};
+const principal={x:9.5,y:3.5,dir:1,step:0,alertUntil:0,stunUntil:0};
 let pages=[[5.5,1.5],[13.5,3.5],[2.5,8.5],[10.5,10.5],[13.5,14.5],[1.5,13.5],[7.5,7.5]];
 const exitDoor={x:14.5,y:1.5};
 const items=[{x:4.5,y:3.5,type:"bar",taken:false},{x:11.5,y:8.5,type:"soda",taken:false},{x:3.5,y:12.5,type:"scissors",taken:false}];
@@ -98,7 +99,7 @@ if(flash>0){ctx.fillStyle='rgba(130,0,0,'+flash+')';ctx.fillRect(0,0,W,H);flash=
 const vign=ctx.createRadialGradient(W/2,H/2,H*.15,W/2,H/2,H*.72);vign.addColorStop(0,'transparent');vign.addColorStop(1,'rgba(0,0,0,.72)');ctx.fillStyle=vign;ctx.fillRect(0,0,W,H);
 }
 function drawSprites(){
-const sprites=pages.filter(p=>p[2]!==true).map(p=>({x:p[0],y:p[1],type:'page'}));items.filter(it=>!it.taken).forEach(it=>sprites.push({x:it.x,y:it.y,type:it.type}));if(notebooks===7)sprites.push({x:exitDoor.x,y:exitDoor.y,type:'exit'});sprites.push({x:enemy.x,y:enemy.y,type:'enemy'});sprites.sort((a,b)=>dist2(b)-dist2(a));
+const sprites=pages.filter(p=>p[2]!==true).map(p=>({x:p[0],y:p[1],type:'page'}));items.filter(it=>!it.taken).forEach(it=>sprites.push({x:it.x,y:it.y,type:it.type}));if(notebooks===7)sprites.push({x:exitDoor.x,y:exitDoor.y,type:'exit'});sprites.push({x:principal.x,y:principal.y,type:'principal'});sprites.push({x:enemy.x,y:enemy.y,type:'enemy'});sprites.sort((a,b)=>dist2(b)-dist2(a));
 for(const s of sprites){const dx=s.x-player.x,dy=s.y-player.y,d=Math.hypot(dx,dy),ang=Math.atan2(dy,dx)-player.a;let rel=Math.atan2(Math.sin(ang),Math.cos(ang));if(Math.abs(rel)>FOV*.7||d<.12)continue;const sx=(.5+rel/FOV)*W,idx=Math.max(0,Math.min(zbuf.length-1,Math.floor(sx/(W/zbuf.length))));if(d>zbuf[idx]+.25)continue;const size=Math.min(H*1.2,H*.72/d),y=H/2-size*.5;
 if(s.type==='bar'||s.type==='soda'||s.type==='scissors'){
  ctx.save();ctx.translate(sx,y+size*.2);
@@ -107,8 +108,20 @@ if(s.type==='bar'||s.type==='soda'||s.type==='scissors'){
  if(s.type==='scissors'){ctx.strokeStyle='#cbd3d7';ctx.lineWidth=Math.max(3,size*.045);ctx.beginPath();ctx.arc(-size*.07,-size*.1,size*.09,0,TAU);ctx.arc(size*.07,-size*.1,size*.09,0,TAU);ctx.moveTo(-size*.02,-size*.02);ctx.lineTo(size*.16,size*.22);ctx.moveTo(size*.02,-size*.02);ctx.lineTo(-size*.16,size*.22);ctx.stroke();}
  ctx.restore();
  }else if(s.type==='exit'){ctx.save();ctx.translate(sx,y+size*.2);ctx.fillStyle='#173b2b';ctx.fillRect(-size*.2,-size*.34,size*.4,size*.68);ctx.strokeStyle='#d8bd72';ctx.lineWidth=Math.max(2,size*.025);ctx.strokeRect(-size*.2,-size*.34,size*.4,size*.68);ctx.fillStyle='#e6d59a';ctx.beginPath();ctx.arc(size*.12,0,size*.025,0,TAU);ctx.fill();ctx.restore();}else if(s.type==='page'){ctx.save();ctx.translate(sx,y+size*.2);ctx.rotate(-.08);ctx.fillStyle='#e6dfc5';ctx.fillRect(-size*.17,-size*.22,size*.34,size*.44);ctx.fillStyle='#8c2525';ctx.fillRect(-size*.12,-size*.12,size*.24,size*.035);ctx.fillStyle='#333';for(let k=0;k<3;k++)ctx.fillRect(-size*.12,-size*.04+k*size*.07,size*.24,size*.012);ctx.restore();}
-else drawBaldi(sx,y,size,d);
+else if(s.type==='principal')drawPrincipal(sx,y,size);else drawBaldi(sx,y,size,d);
 }
+}
+function drawPrincipal(x,y,s){
+ ctx.save();ctx.translate(x,y);const gait=Math.sin(principal.step),head=s*.27,body=s*.44;
+ ctx.strokeStyle='#242321';ctx.lineWidth=Math.max(4,s*.065);ctx.lineCap='round';
+ ctx.beginPath();ctx.moveTo(-body*.18,s*.73);ctx.lineTo(-body*.2+gait*s*.045,s*.97);ctx.moveTo(body*.18,s*.73);ctx.lineTo(body*.2-gait*s*.045,s*.97);ctx.stroke();
+ ctx.fillStyle='#343b48';ctx.fillRect(-body*.4,s*.29,body*.8,s*.49);
+ ctx.fillStyle='#d0b99d';ctx.beginPath();ctx.ellipse(0,s*.17,head*.64,head*.78,0,0,TAU);ctx.fill();
+ ctx.fillStyle='#29231f';ctx.fillRect(-head*.47,s*.03,head*.94,s*.12);
+ ctx.fillStyle='#171717';ctx.fillRect(-head*.25,s*.16,head*.1,s*.07);ctx.fillRect(head*.15,s*.16,head*.1,s*.07);
+ ctx.fillStyle='#d5d0c1';ctx.fillRect(-body*.12,s*.3,body*.24,s*.28);
+ ctx.strokeStyle='#b9b3a2';ctx.lineWidth=Math.max(2,s*.025);ctx.beginPath();ctx.moveTo(body*.4,s*.4);ctx.lineTo(body*.58,s*.78);ctx.stroke();
+ ctx.restore();
 }
 function dist2(s){return(s.x-player.x)**2+(s.y-player.y)**2}
 function drawBaldi(x,y,s,d){
@@ -141,7 +154,23 @@ ctx.restore();
 function move(dt){if(dead||won||questionOpen)return;const forward=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0),turn=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0);const sprint=!!keys.Shift&&player.stamina>.05&&forward>0;player.a+=turn*2.25*dt;const sp=(sprint?3.15:2.05)*dt;if(sprint)player.stamina=Math.max(0,player.stamina-dt*.32);else player.stamina=Math.min(1,player.stamina+dt*.18);const nx=player.x+Math.cos(player.a)*forward*sp,ny=player.y+Math.sin(player.a)*forward*sp;if(!wall(nx+.18*Math.sign(forward),player.y))player.x=nx;if(!wall(player.x,ny+.18*Math.sign(forward)))player.y=ny;
 const ex=player.x-enemy.x,ey=player.y-enemy.y,ed=Math.hypot(ex,ey);if(ed<.68){dead=true;flash=.7;sound(65,.8,.15,'sawtooth');statusEl.textContent='HE CAUGHT YOU.';hint.textContent='THE BELL HAS ALREADY RUNG.';setTimeout(showEnd,900);return;}
 if(performance.now()<(enemy.frozenUntil||0)){statusEl.textContent='BALDI IS TEMPORARILY STUNNED.';return;}
-const chaseSpeed=enemy.speed+(notebooks*.11);
+// Sprinting near the Principal attracts his attention.
+ if(performance.now()>(principal.stunUntil||0)){
+  const sprinting=!!keys.Shift&&player.stamina>.05;
+  const pd=Math.hypot(player.x-principal.x,player.y-principal.y);
+  if(sprinting&&pd<4.2)principal.alertUntil=performance.now()+2600;
+  if(performance.now()<(principal.alertUntil||0)){
+   const dx=player.x-principal.x,dy=player.y-principal.y,len=Math.hypot(dx,dy)||1,step=1.22*dt;
+   const px=principal.x+dx/len*step,py=principal.y+dy/len*step;
+   if(!wall(px,principal.y))principal.x=px;if(!wall(principal.x,py))principal.y=py;
+   if(pd<.7){player.x=2.5;player.y=2.5;player.stamina=0;principal.stunUntil=performance.now()+4200;principal.alertUntil=0;flash=.22;hint.textContent='THE PRINCIPAL SENT YOU BACK TO THE START. NO RUNNING IN THE HALLS.';sound(120,.3,.08,'square');}
+  }else{
+   principal.x+=principal.dir*.48*dt;
+   if(principal.x>13.35)principal.dir=-1;if(principal.x<9.65)principal.dir=1;
+  }
+  principal.step+=dt*7;
+ }
+ const chaseSpeed=enemy.speed+(notebooks*.11);
 if(ed<10){
   // Grid BFS gives Baldi a route around classroom walls instead of getting stuck.
   if(!enemy.repath||performance.now()>enemy.repath){
@@ -256,7 +285,7 @@ function frame(t){if(!running)return;const dt=Math.min(.04,(t-last)/1000||0);las
 document.getElementById('begin').onclick=()=>{document.getElementById('start').style.display='none';audioStart();running=true;last=performance.now();requestAnimationFrame(frame)};
 addEventListener('keydown',e=>{keys[e.code]=true;if((e.code==='KeyE'||e.code==='Space')&&!questionOpen)collect();if(e.code==='KeyF'&&!questionOpen)pickupItem();if(e.code==='Digit1')useItem(1);if(e.code==='Digit2')useItem(2);if(e.code==='Digit3')useItem(3);if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(e.code))e.preventDefault()});
 addEventListener('keyup',e=>keys[e.code]=false);
-document.querySelectorAll('#touch button').forEach(b=>{const k=b.dataset.key;b.addEventListener('pointerdown',e=>{e.preventDefault();keys[k==='e'?'KeyE':k==='Shift'?'Shift':k]=true;if(k==='e'&&!questionOpen)collect();if(k==='f'&&!questionOpen)pickupItem()});['pointerup','pointercancel','pointerleave'].forEach(ev=>b.addEventListener(ev,()=>keys[k==='e'?'KeyE':k==='Shift'?'Shift':k]=false))});
+document.querySelectorAll('#touch button').forEach(b=>{const use=b.dataset.use;if(use){b.addEventListener('pointerdown',e=>{e.preventDefault();useItem(Number(use));});return;}const k=b.dataset.key;b.addEventListener('pointerdown',e=>{e.preventDefault();keys[k==='e'?'KeyE':k==='Shift'?'Shift':k]=true;if(k==='e'&&!questionOpen)collect();if(k==='f'&&!questionOpen)pickupItem()});['pointerup','pointercancel','pointerleave'].forEach(ev=>b.addEventListener(ev,()=>keys[k==='e'?'KeyE':k==='Shift'?'Shift':k]=false))});
 })();
 </script>
 </body></html>
