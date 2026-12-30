@@ -65,17 +65,62 @@ else drawBaldi(sx,y,size,d);
 }
 function dist2(s){return(s.x-player.x)**2+(s.y-player.y)**2}
 function drawBaldi(x,y,s,d){
-ctx.save();ctx.translate(x,y);const pulse=1+Math.sin(performance.now()*.008)*.018;ctx.scale(pulse,1);
-const head=s*.31,body=s*.46;ctx.fillStyle='#a9b8a0';ctx.fillRect(-body*.42,s*.28,body*.84,s*.56);
+ctx.save();ctx.translate(x,y);
+const moving=enemy.step, gait=Math.sin(moving), lift=Math.abs(Math.cos(moving))*.025*s;
+const pulse=1+Math.sin(performance.now()*.008)*.018;ctx.scale(pulse,1);
+const head=s*.31,body=s*.46;
+// Legs swing in opposite directions: the teacher visibly walks instead of sliding.
+ctx.lineCap='round';ctx.lineWidth=Math.max(3,s*.065);
+ctx.strokeStyle='#24231f';ctx.beginPath();
+ctx.moveTo(-body*.2,s*.76);ctx.lineTo(-body*.22+gait*s*.075,s*.96-lift);
+ctx.moveTo(body*.2,s*.76);ctx.lineTo(body*.22-gait*s*.075,s*.96-lift);ctx.stroke();
+// Shoes
+ctx.strokeStyle='#171615';ctx.lineWidth=Math.max(4,s*.075);ctx.beginPath();
+ctx.moveTo(-body*.22+gait*s*.075,s*.96-lift);ctx.lineTo(-body*.34+gait*s*.075,s*.98-lift);
+ctx.moveTo(body*.22-gait*s*.075,s*.96-lift);ctx.lineTo(body*.1-gait*s*.075,s*.98-lift);ctx.stroke();
+// Shirt and swinging arms
+ctx.fillStyle='#a9b8a0';ctx.fillRect(-body*.42,s*.28,body*.84,s*.56);
+ctx.strokeStyle='#a9b8a0';ctx.lineWidth=Math.max(5,s*.09);ctx.beginPath();
+ctx.moveTo(-body*.39,s*.38);ctx.lineTo(-body*.52-gait*s*.09,s*.65);
+ctx.moveTo(body*.39,s*.38);ctx.lineTo(body*.52+gait*s*.09,s*.65);ctx.stroke();
+// Head and unsettling expression
 ctx.fillStyle='#b9c5ad';ctx.beginPath();ctx.ellipse(0,s*.18,head*.65,head*.78,0,0,TAU);ctx.fill();
 ctx.fillStyle='#191b17';ctx.beginPath();ctx.ellipse(-head*.24,s*.12,head*.08,head*.15,0,0,TAU);ctx.ellipse(head*.24,s*.12,head*.08,head*.15,0,0,TAU);ctx.fill();
 ctx.fillStyle='#6e1717';ctx.fillRect(-head*.29,s*.35,head*.58,s*.045);
-ctx.strokeStyle='#28251f';ctx.lineWidth=Math.max(2,s*.025);ctx.beginPath();ctx.moveTo(-body*.22,s*.82);ctx.lineTo(-body*.3,s*.99);ctx.moveTo(body*.22,s*.82);ctx.lineTo(body*.3,s*.99);ctx.stroke();
-ctx.strokeStyle='#d9c9a1';ctx.lineWidth=Math.max(2,s*.018);ctx.beginPath();ctx.moveTo(body*.4,s*.43);ctx.lineTo(body*.65,s*.7);ctx.stroke();ctx.restore();
+// Ruler swings with his right arm.
+ctx.save();ctx.translate(body*.46,s*.44);ctx.rotate(gait*.22);ctx.strokeStyle='#d9c9a1';ctx.lineWidth=Math.max(2,s*.025);ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(body*.25,s*.3);ctx.stroke();ctx.restore();
+ctx.restore();
 }
 function move(dt){if(dead||won)return;const forward=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0),turn=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0);const sprint=!!keys.Shift&&player.stamina>.05&&forward>0;player.a+=turn*2.25*dt;const sp=(sprint?3.15:2.05)*dt;if(sprint)player.stamina=Math.max(0,player.stamina-dt*.32);else player.stamina=Math.min(1,player.stamina+dt*.18);const nx=player.x+Math.cos(player.a)*forward*sp,ny=player.y+Math.sin(player.a)*forward*sp;if(!wall(nx+.18*Math.sign(forward),player.y))player.x=nx;if(!wall(player.x,ny+.18*Math.sign(forward)))player.y=ny;
 const ex=player.x-enemy.x,ey=player.y-enemy.y,ed=Math.hypot(ex,ey);if(ed<.68){dead=true;flash=.7;sound(65,.8,.15,'sawtooth');statusEl.textContent='HE CAUGHT YOU.';hint.textContent='THE BELL HAS ALREADY RUNG.';setTimeout(showEnd,900);return;}
-const chaseSpeed=enemy.speed+(notebooks*.09);if(ed<8){const vx=ex/ed,vy=ey/ed,tx=enemy.x+vx*chaseSpeed*dt,ty=enemy.y+vy*chaseSpeed*dt;if(!wall(tx,enemy.y))enemy.x=tx;if(!wall(enemy.x,ty))enemy.y=ty;enemy.step+=dt*(sprint?13:8);if(audio?.base)audio.base.gain.setTargetAtTime(.035+Math.max(0,8-ed)*.004,audio.currentTime,.2);if(ed<4){statusEl.textContent='HE IS RIGHT BEHIND YOU.';if(Math.random()<.03)sound(90+Math.random()*30,.08,.025)}else statusEl.textContent='FOOTSTEPS IN THE DISTANCE...';}else{statusEl.textContent='THE SCHOOL IS QUIET.';if(audio?.base)audio.base.gain.setTargetAtTime(.02,audio.currentTime,.5)}
+const chaseSpeed=enemy.speed+(notebooks*.11);
+if(ed<10){
+  // Grid BFS gives Baldi a route around classroom walls instead of getting stuck.
+  if(!enemy.repath||performance.now()>enemy.repath){
+    enemy.repath=performance.now()+320;
+    const sx=Math.floor(enemy.x),sy=Math.floor(enemy.y),gx=Math.floor(player.x),gy=Math.floor(player.y);
+    const q=[[sx,sy]],seen=new Set([sx+','+sy]),prev=new Map();let found=false;
+    for(let qi=0;qi<q.length&&qi<MW*MH;qi++){
+      const [cx,cy]=q[qi];if(cx===gx&&cy===gy){found=true;break;}
+      for(const [ox,oy] of [[1,0],[-1,0],[0,1],[0,-1]]){
+        const nx=cx+ox,ny=cy+oy,key=nx+','+ny;
+        if(!wall(nx+.5,ny+.5)&&!seen.has(key)){seen.add(key);prev.set(key,[cx,cy]);q.push([nx,ny]);}
+      }
+    }
+    enemy.route=[];
+    if(found){let cur=[gx,gy],guard=0;while((cur[0]!==sx||cur[1]!==sy)&&guard++<MW*MH){enemy.route.unshift([cur[0]+.5,cur[1]+.5]);cur=prev.get(cur[0]+','+cur[1]);if(!cur)break;}}
+  }
+  let target=enemy.route&&enemy.route.length?enemy.route[0]:[player.x,player.y];
+  if(Math.hypot(target[0]-enemy.x,target[1]-enemy.y)<.16&&enemy.route.length) {enemy.route.shift();target=enemy.route[0]||[player.x,player.y];}
+  const vx=target[0]-enemy.x,vy=target[1]-enemy.y,vl=Math.hypot(vx,vy)||1,step=chaseSpeed*dt;
+  const tx=enemy.x+vx/vl*step,ty=enemy.y+vy/vl*step;
+  if(!wall(tx,enemy.y))enemy.x=tx;
+  if(!wall(enemy.x,ty))enemy.y=ty;
+  enemy.step+=dt*(sprint?15:10)*(ed<4?1.2:1);
+  if(audio?.base)audio.base.gain.setTargetAtTime(.028+Math.max(0,10-ed)*.006,audio.currentTime,.2);
+  if(ed<4){statusEl.textContent='HE IS RIGHT BEHIND YOU.';if(Math.random()<.035)sound(78+Math.random()*38,.1,.035,'sawtooth');}
+  else statusEl.textContent='FOOTSTEPS IN THE DISTANCE...';
+}else{statusEl.textContent='THE SCHOOL IS QUIET.';if(audio?.base)audio.base.gain.setTargetAtTime(.018,audio.currentTime,.5)}
 }
 function collect(){if(dead||won)return;let best=-1,bd=1.15;pages.forEach((p,i)=>{if(p[2])return;const d=Math.hypot(p[0]-player.x,p[1]-player.y);if(d<bd){best=i;bd=d}});if(best>=0){pages[best][2]=true;notebooks++;countEl.textContent=notebooks+' / 5';sound(560,.12,.06,'sine');sound(760,.1,.04,'sine');hint.textContent=notebooks===5?'ALL NOTEBOOKS FOUND. NOW GET OUT.':'Notebook collected. Keep moving.';if(notebooks===5){won=true;statusEl.textContent='THE EXIT IS OPEN... OR IS IT?';hint.textContent='You found all five notebooks. Prototype complete!';sound(330,.6,.08,'triangle')}}else{hint.textContent='No notebook close enough.';setTimeout(()=>hint.textContent='WASD / arrows to move · Shift to run · E to collect',1400)}}
 function showEnd(){document.getElementById('start').style.display='flex';document.getElementById('card').innerHTML='<h1>CLASS DISMISSED</h1><p>Baldi found you in the empty hall.</p><button onclick="location.reload()">TRY AGAIN</button>'}
