@@ -18,7 +18,7 @@ The project currently contains a browser-playable first-person school prototype:
 - Playtime patrol with a five-jump jump-rope encounter, including touch-screen input
 - Gotta Sweep patrols a cross-corridor and pushes the player along its route
 - grid-based pursuit routing that can navigate around walls
-- perspective floor tiling, aged institutional wall details, classroom desks, storage cabinet, locker banks, a noticeboard, and a drinking fountain
+- perspective floor tiling, aged institutional wall details, classroom desks, storage cabinet, locker banks, a noticeboard, a drinking fountain, and wall-mounted room-identification plaques
 - player collision around classroom furniture and fixtures, with all notebook and exit routes rechecked for reachability
 - procedural layered horror ambience with proximity-reactive pitch, pulse, and intensity
 
@@ -40,7 +40,7 @@ Open `index.html` in a modern browser. For local testing, a simple static HTTP s
 1. First-person school prototype and initial environment pass — implemented; requires gameplay testing
 2. Character animation, four additional character behaviors, and wall-aware Baldi pursuit — first pass implemented; requires gameplay testing and tuning
 3. Layered horror ambience and dynamic chase tension — first pass implemented; requires audio/gameplay testing
-4. School environment pass — desks, storage, lockers, noticeboard, and drinking fountain added; distinct classroom architecture, doors, and a complete floor plan still needed
+4. School environment pass — desks, storage, lockers, noticeboard, drinking fountain, and room plaques added; distinct classroom architecture, functional doors, and a complete floor plan still needed
 5. Expand the character and item roster with independently created art and audio
 6. Android and Windows packaging, performance and device testing
 
